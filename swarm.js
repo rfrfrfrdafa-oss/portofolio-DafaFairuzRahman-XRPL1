@@ -4182,10 +4182,6 @@
       const btn = document.getElementById("footer-swarm-btn");
       if (!btn) return;
       btn.classList.toggle("is-active", !!active);
-      const label = btn.querySelector(".swarm-btn-label");
-      if (label) {
-        label.textContent = active ? "Stop Swarm" : "Live Swarm";
-      }
       btn.title = active
         ? "Stop live rebuild (Shortcut: Alt+S or Esc)"
         : "Rebuild website live with multiplayer cursors (Shortcut: Alt+S)";
