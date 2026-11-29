@@ -8,7 +8,7 @@ Repositori website portofolio pribadi untuk proyek **Sumatif Akhir Semester (PPL
 - Website (Vercel): https://real-cv-d-zwe7.vercel.app/
 - Website (Netlify): https://dafafairuz.netlify.app/
 - Repositori: https://github.com/rfrfrfrdafa-oss/portofolio-DafaFairuzRahman-XRPL1
-- LinkedIn: https://www.linkedin.com/in/dafa-fairuz-rahman-a5b909421
+- LinkedIn: https://www.linkedin.com/in/dafa-fairuz-rahman-072b2744a/
 - Email: dafafairuzrahman@gmail.com
 
 ## Bagian Website
