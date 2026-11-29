@@ -78,7 +78,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=55">
+    <link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -172,6 +172,13 @@
             <a href="#contact">Contact</a>
         </nav>
         <div class="header-actions">
+            <button type="button" class="header-search-btn" id="header-search-btn" aria-label="Search portfolio" aria-expanded="false" aria-controls="site-search-panel" title="Search portfolio (/ or Ctrl+K)">
+                <svg class="search-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="10.2" cy="10.2" r="6.8"></circle>
+                    <line x1="15.2" y1="15.2" x2="21.2" y2="21.2"></line>
+                </svg>
+            </button>
+
             <label class="theme-picker" for="theme-select" title="Change Theme Color">
                 <i class='bx bx-palette' aria-hidden="true"></i>
                 <select id="theme-select" aria-label="Choose a color theme">
@@ -240,6 +247,29 @@
                 <span>Dark</span>
             </button>
             <button class='bx bx-menu' id="menu-icon" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation-menu"></button>
+        </div>
+        <div class="site-search-panel" id="site-search-panel" role="dialog" aria-modal="false" aria-label="Search portfolio content" hidden>
+            <div class="site-search-input-row">
+                <svg class="search-svg-icon site-search-lead-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="10.2" cy="10.2" r="6.8"></circle>
+                    <line x1="15.2" y1="15.2" x2="21.2" y2="21.2"></line>
+                </svg>
+                <input type="search" id="site-search-input" class="site-search-input" placeholder="Search projects, certificates, skills..." autocomplete="off" spellcheck="false" aria-label="Search portfolio">
+                <button type="button" class="site-search-clear" id="site-search-clear" aria-label="Clear search query" hidden>
+                    <i class='bx bx-eraser' aria-hidden="true"></i>
+                </button>
+                <button type="button" class="site-search-close" id="site-search-close" aria-label="Close search menu" title="Close (Esc)">
+                    <i class='bx bx-x' aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="site-search-scopes" role="group" aria-label="Filter search results by type">
+                <button type="button" class="search-scope-btn active" data-search-scope="all" aria-pressed="true">All</button>
+                <button type="button" class="search-scope-btn" data-search-scope="project" aria-pressed="false">Projects</button>
+                <button type="button" class="search-scope-btn" data-search-scope="certificate" aria-pressed="false">Certificates</button>
+                <button type="button" class="search-scope-btn" data-search-scope="skill" aria-pressed="false">Skills &amp; Sections</button>
+            </div>
+            <p class="site-search-status" id="site-search-status" aria-live="polite">Quick links &amp; live search</p>
+            <div class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></div>
         </div>
     </header>
 
@@ -485,8 +515,28 @@
     <section class="portfolio" id="portfolio">
         <span class="section-tag center">FEATURED WORKS</span>
         <h2 class="heading">Latest <span>Projects</span></h2>
+        <div class="portfolio-controls">
+            <div class="portfolio-filter-bar" role="group" aria-label="Filter projects by category">
+                <button type="button" class="portfolio-filter-btn active" data-project-filter="all" aria-pressed="true">
+                    All <span>12</span>
+                </button>
+                <button type="button" class="portfolio-filter-btn" data-project-filter="web-software" aria-pressed="false">
+                    Web &amp; Apps <span>4</span>
+                </button>
+                <button type="button" class="portfolio-filter-btn" data-project-filter="robotics-iot" aria-pressed="false">
+                    Robotics &amp; IoT <span>4</span>
+                </button>
+                <button type="button" class="portfolio-filter-btn" data-project-filter="systems-security" aria-pressed="false">
+                    Systems &amp; Security <span>2</span>
+                </button>
+                <button type="button" class="portfolio-filter-btn" data-project-filter="media-game" aria-pressed="false">
+                    3D &amp; Media <span>2</span>
+                </button>
+            </div>
+            <p class="portfolio-count-status" id="portfolio-count-status" aria-live="polite">Showing 12 of 12 portfolio projects</p>
+        </div>
         <div class="portfolio-container">
-            <div class="portfolio-card" data-project-index="0" data-normal-img="images/images5.jpg" data-eco-img="images/images5.jpg" data-preview-hd="images/images5_HD.jpg" data-preview-eco="images/images5.jpg" data-hd-svg="svg/project1_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Automation & Circuit Simulation">
+            <div class="portfolio-card" data-project-index="0" data-project-category="robotics-iot" data-normal-img="images/images5.jpg" data-eco-img="images/images5.jpg" data-preview-hd="images/images5_HD.jpg" data-preview-eco="images/images5.jpg" data-hd-svg="svg/project1_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Automation & Circuit Simulation">
                 <div class="portfolio-image-wrap">
                     <img src="images/images5.jpg" alt="Automation Project Wokwi" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Microcontroller</span>
@@ -513,7 +563,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="1" data-normal-img="images/images8.jpg" data-eco-img="images/images8.jpg" data-preview-hd="images/images8_HD.jpg" data-preview-eco="images/images8.jpg" data-hd-svg="svg/project2_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Teachable Machine Gesture Game">
+            <div class="portfolio-card" data-project-index="1" data-project-category="web-software" data-normal-img="images/images8.jpg" data-eco-img="images/images8.jpg" data-preview-hd="images/images8_HD.jpg" data-preview-eco="images/images8.jpg" data-hd-svg="svg/project2_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Teachable Machine Gesture Game">
                 <div class="portfolio-image-wrap">
                     <img src="images/images8.jpg" alt="Simple Teachable Machine AI" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Artificial Intelligence</span>
@@ -540,7 +590,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="2" data-normal-img="images/images4.jpg" data-eco-img="images/images4.jpg" data-preview-hd="images/images4_HD.jpg" data-preview-eco="images/images4.jpg" data-hd-svg="svg/project3_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Experimental Hydroponic Plant System">
+            <div class="portfolio-card" data-project-index="2" data-project-category="robotics-iot" data-normal-img="images/images4.jpg" data-eco-img="images/images4.jpg" data-preview-hd="images/images4_HD.jpg" data-preview-eco="images/images4.jpg" data-hd-svg="svg/project3_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Experimental Hydroponic Plant System">
                 <div class="portfolio-image-wrap">
                     <img src="images/images4.jpg" alt="Experimental Plant Project" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Eco-Tech & IoT</span>
@@ -566,7 +616,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="3" data-normal-img="images/images7_orig.jpg" data-eco-img="images/images7press.jpg" data-preview-hd="images/images7_HD.jpg" data-preview-eco="images/images7_orig.jpg" data-hd-svg="svg/project4_hd.svg?v=2" data-fallback-img="images/images7press.jpg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: PC Assembly & Hardware Diagnostics">
+            <div class="portfolio-card" data-project-index="3" data-project-category="systems-security" data-normal-img="images/images7_orig.jpg" data-eco-img="images/images7press.jpg" data-preview-hd="images/images7_HD.jpg" data-preview-eco="images/images7_orig.jpg" data-hd-svg="svg/project4_hd.svg?v=2" data-fallback-img="images/images7press.jpg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: PC Assembly & Hardware Diagnostics">
                 <div class="portfolio-image-wrap">
                     <img src="images/images7_orig.jpg" alt="Hardware Engineering and Assembly" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Hardware</span>
@@ -592,7 +642,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="4" data-normal-img="images/images11.jpg" data-eco-img="images/images11.jpg" data-preview-hd="images/images11_HD.jpg" data-preview-eco="images/images11.jpg" data-hd-svg="svg/project5_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Video Editing & Timeline Composition">
+            <div class="portfolio-card" data-project-index="4" data-project-category="media-game" data-normal-img="images/images11.jpg" data-eco-img="images/images11.jpg" data-preview-hd="images/images11_HD.jpg" data-preview-eco="images/images11.jpg" data-hd-svg="svg/project5_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Video Editing & Timeline Composition">
                 <div class="portfolio-image-wrap">
                     <img src="images/images11.jpg" alt="Video-editing project with a multi-track timeline" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Video Editing</span>
@@ -618,7 +668,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="5" data-normal-img="images/images9.jpg" data-eco-img="images/images9.jpg" data-preview-hd="images/images9_HD.jpg" data-preview-eco="images/images9.jpg" data-hd-svg="svg/project6_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Python Real-Time Analog Clock">
+            <div class="portfolio-card" data-project-index="5" data-project-category="web-software" data-normal-img="images/images9.jpg" data-eco-img="images/images9.jpg" data-preview-hd="images/images9_HD.jpg" data-preview-eco="images/images9.jpg" data-hd-svg="svg/project6_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Python Real-Time Analog Clock">
                 <div class="portfolio-image-wrap">
                     <img src="images/images9.jpg" alt="Basic Python Clock" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Desktop GUI</span>
@@ -644,7 +694,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="6" data-normal-img="images/image10_orig.jpg" data-eco-img="images/image10press.jpg" data-preview-hd="images/image10_HD.jpg" data-preview-eco="images/image10_orig.jpg" data-hd-svg="svg/project7_hd.svg?v=2" data-fallback-img="images/image10press.jpg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Unity 6 3D Game Engine & Scene Design">
+            <div class="portfolio-card" data-project-index="6" data-project-category="media-game" data-normal-img="images/image10_orig.jpg" data-eco-img="images/image10press.jpg" data-preview-hd="images/image10_HD.jpg" data-preview-eco="images/image10_orig.jpg" data-hd-svg="svg/project7_hd.svg?v=2" data-fallback-img="images/image10press.jpg" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Unity 6 3D Game Engine & Scene Design">
                 <div class="portfolio-image-wrap">
                     <img src="images/image10_orig.jpg" alt="Unity 6 3D Game Engine Scene Editor" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Game Development</span>
@@ -671,7 +721,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="7" data-normal-img="images/images12.png" data-eco-img="images/images12.png" data-preview-hd="images/images12_HD.jpg" data-preview-eco="images/images12.png" data-hd-svg="svg/project8_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Linux Environment & Cybersecurity Testing">
+            <div class="portfolio-card" data-project-index="7" data-project-category="systems-security" data-normal-img="images/images12.png" data-eco-img="images/images12.png" data-preview-hd="images/images12_HD.jpg" data-preview-eco="images/images12.png" data-hd-svg="svg/project8_hd.svg?v=2" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Linux Environment & Cybersecurity Testing">
                 <div class="portfolio-image-wrap">
                     <img src="images/images12.png" alt="Linux and Cybersecurity Testing Environment on WSL2" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Cybersecurity & Linux</span>
@@ -698,7 +748,7 @@
                     </div>
                 </div>
             </div>
-            <div class="portfolio-card" data-project-index="8" data-normal-img="images/images13_web.jpg" data-eco-img="images/images13_web.jpg" data-preview-hd="images/images13_HD.jpg" data-preview-eco="images/images13_web.jpg" data-hd-svg="svg/project9_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Ultrasonic Distance & Servo Control">
+            <div class="portfolio-card" data-project-index="8" data-project-category="robotics-iot" data-normal-img="images/images13_web.jpg" data-eco-img="images/images13_web.jpg" data-preview-hd="images/images13_HD.jpg" data-preview-eco="images/images13_web.jpg" data-hd-svg="svg/project9_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Ultrasonic Distance & Servo Control">
                 <div class="portfolio-image-wrap">
                     <img src="images/images13_web.jpg" alt="Arduino Uno Hardware Prototype with Ultrasonic Sensor, 16x2 LCD, and Servo Motor" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Robotics &amp; IoT</span>
@@ -726,7 +776,7 @@
                 </div>
             </div>
 
-            <div class="portfolio-card" data-project-index="9" data-normal-img="images/images14_web.jpg" data-eco-img="images/images14_web.jpg" data-preview-hd="images/images14.png" data-preview-eco="images/images14_web.jpg" data-hd-svg="svg/project10_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Neon Radial Audio Visualizer & Music Player">
+            <div class="portfolio-card" data-project-index="9" data-project-category="web-software" data-normal-img="images/images14_web.jpg" data-eco-img="images/images14_web.jpg" data-preview-hd="images/images14.png" data-preview-eco="images/images14_web.jpg" data-hd-svg="svg/project10_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Neon Radial Audio Visualizer & Music Player">
                 <div class="portfolio-image-wrap">
                     <img src="images/images14_web.jpg" alt="Interactive Neon Radial Audio Visualizer and Music Player Web Application" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Creative Web &amp; Audio</span>
@@ -755,7 +805,7 @@
                     </div>
                 </div>
             </div>
-            <div class="portfolio-card" data-project-index="10" data-normal-img="images/images15_web.jpg" data-eco-img="images/images15_web.jpg" data-preview-hd="images/images15_HD.jpg" data-preview-eco="images/images15_web.jpg" data-hd-svg="svg/project11_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Interactive Cosmic Portfolio Website">
+            <div class="portfolio-card" data-project-index="10" data-project-category="web-software" data-normal-img="images/images15_web.jpg" data-eco-img="images/images15_web.jpg" data-preview-hd="images/images15_HD.jpg" data-preview-eco="images/images15_web.jpg" data-hd-svg="svg/project11_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: Interactive Cosmic Portfolio Website">
                 <div class="portfolio-image-wrap">
                     <img src="images/images15_web.jpg" alt="Interactive Cosmic Portfolio Website with Multi-Theme UI and Hero Showcase" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Web Development</span>
@@ -782,7 +832,7 @@
                     </div>
                 </div>
             </div>
-            <div class="portfolio-card" data-project-index="11" data-normal-img="images/images16_web.jpg" data-eco-img="images/images16_web.jpg" data-preview-hd="images/images16_HD.jpg" data-preview-eco="images/images16_web.jpg" data-hd-svg="svg/project12_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: ESP32 LED Matrix Face Controller">
+            <div class="portfolio-card" data-project-index="11" data-project-category="robotics-iot" data-normal-img="images/images16_web.jpg" data-eco-img="images/images16_web.jpg" data-preview-hd="images/images16_HD.jpg" data-preview-eco="images/images16_web.jpg" data-hd-svg="svg/project12_hd.svg?v=1" role="button" tabindex="0" aria-haspopup="dialog" aria-label="View project details: ESP32 LED Matrix Face Controller">
                 <div class="portfolio-image-wrap">
                     <img src="images/images16_web.jpg" alt="ESP32 DevKit and 16x16 WS2812B LED Matrix Boot-Stage Face Controller Simulation" loading="lazy" decoding="async">
                     <span class="portfolio-category-badge">Robotics &amp; IoT</span>
@@ -1471,6 +1521,22 @@
         </div>
     </aside>
 
+    <div class="search-corner-launcher" id="search-corner-launcher">
+        <button type="button" class="search-corner-trigger" id="search-corner-trigger" aria-label="Quick search portfolio (opens top search menu)" aria-controls="site-search-panel">
+            <span class="search-corner-icon" aria-hidden="true">
+                <svg class="search-svg-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="10.2" cy="10.2" r="6.8"></circle>
+                    <line x1="15.2" y1="15.2" x2="21.2" y2="21.2"></line>
+                </svg>
+            </span>
+            <span class="search-corner-text">
+                <strong>Quick Search</strong>
+                <span>Projects &amp; Certs</span>
+            </span>
+            <kbd class="search-corner-kbd" aria-hidden="true">/</kbd>
+        </button>
+    </div>
+
 
     <div class="portfolio-lightbox" id="portfolio-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lightbox-title">
         <div class="lightbox-backdrop" id="lightbox-backdrop" aria-hidden="true"></div>
@@ -1562,7 +1628,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
-    <script src="script.js?v=37"></script>
+    <script src="script.js?v=38"></script>
 
     <script src="swarm.js?v=8" defer></script>
 </body>

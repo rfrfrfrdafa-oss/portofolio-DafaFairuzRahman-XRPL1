@@ -1200,11 +1200,11 @@ class MeteorShower {
             if (canCheckCollision && m.age > 0.08 && m.x > 10 && m.x < this.width - 10 && m.y > 65 && m.y < this.height - 10) {
                 m.colTimer = 0;
                 const hitEl = document.elementFromPoint(m.x, m.y);
-                if (hitEl && !hitEl.closest('.header, .background-menu, .meteor-event-toast, #meteor-canvas, #background-video')) {
+                if (hitEl && !hitEl.closest('.header, .site-search-panel, .search-corner-launcher, .background-menu, .meteor-event-toast, #meteor-canvas, #background-video')) {
                     const targetBox = hitEl.closest(
                         '.stat-card, .btn, .hero-name, .hero-greeting, .hero-role, .heading, .section-tag, ' +
                         '.about-img-card, .about-card-badge, .highlight-item, .service-card, .services-box, ' +
-                        '.portfolio-card, .portfolio-box, .certificate-card, .cert-filter-btn, .skill-card, .skill-box, .floating-chip, ' +
+                        '.portfolio-card, .portfolio-box, .portfolio-filter-btn, .certificate-card, .cert-filter-btn, .skill-card, .skill-box, .floating-chip, ' +
                         '.chip-top, .chip-bottom, .social-media a, h1, h2, h3, h4, ' +
                         '.hero-desc, .about-content p, .home-img, .contact-card, .hero-badge, .feedback-modal'
                     );
@@ -1580,7 +1580,7 @@ try { if (typeof ScrollReveal !== 'undefined') ScrollReveal({
 });
 
 if (typeof ScrollReveal !== 'undefined') { ScrollReveal().reveal('.hero-badge, .hero-greeting, .home-content h1, .hero-role, .hero-desc, .hero-btn-group, .heading, .section-tag', { origin: 'top', interval: 80 });
-ScrollReveal().reveal('.home-img-wrapper, .hero-stats, .skills-container, .services-container, .portfolio-card, .cert-controls, .certificates-container, .contact-wrapper', { origin: 'bottom', interval: 100 });
+ScrollReveal().reveal('.home-img-wrapper, .hero-stats, .skills-container, .services-container, .portfolio-controls, .portfolio-card, .cert-controls, .certificates-container, .contact-wrapper', { origin: 'bottom', interval: 100 });
 ScrollReveal().reveal('.about-img-wrapper', { origin: 'left' });
 ScrollReveal().reveal('.about-content', { origin: 'right' }); } } catch (e) {}
 
@@ -2290,6 +2290,7 @@ function initPortfolioLightbox() {
 
         return {
             gallery: 'portfolio',
+            cardEl: card,
             index: idx,
             category: catBadge ? catBadge.textContent.trim() : 'Project',
             titleHTML: h4 ? h4.innerHTML : 'Project Title',
@@ -2509,13 +2510,11 @@ function initPortfolioLightbox() {
     const getActiveList = () => (activeGallery === 'certificate' ? certificates : projects);
 
     const getNavigableIndices = () => {
-        if (activeGallery !== 'certificate') {
-            return projects.map((_, idx) => idx);
-        }
-        const visible = certificates
+        const list = getActiveList();
+        const visible = list
             .filter((item) => item.cardEl && !item.cardEl.classList.contains('is-filtered-out') && !item.cardEl.hidden)
             .map((item) => item.index);
-        return visible.length > 0 ? visible : certificates.map((_, idx) => idx);
+        return visible.length > 0 ? visible : list.map((_, idx) => idx);
     };
 
     const syncLightboxGalleryControls = (isCert) => {
@@ -2649,12 +2648,12 @@ function initPortfolioLightbox() {
         const navList = getNavigableIndices();
         const navPos = navList.indexOf(idx);
         const displayPos = navPos >= 0 ? navPos + 1 : idx + 1;
-        const displayTotal = isCert ? navList.length : list.length;
+        const displayTotal = navList.length;
 
         if (counterEl) {
             counterEl.textContent = isCert
                 ? `Certificate ${displayPos} of ${displayTotal}`
-                : `Project ${idx + 1} of ${list.length}`;
+                : `Project ${displayPos} of ${displayTotal}`;
         }
         if (categoryEl) categoryEl.textContent = proj.category;
         if (titleEl) titleEl.innerHTML = proj.titleHTML;
@@ -2998,16 +2997,18 @@ function initPortfolioLightbox() {
     }, { passive: true });
 }
 
-function initCertificateFilters() {
-    const filterButtons = Array.from(document.querySelectorAll('.cert-filter-btn[data-cert-filter]'));
-    const certCards = Array.from(document.querySelectorAll('.certificate-card[data-cert-category]'));
-    const countStatus = document.getElementById('cert-count-status');
-    if (!filterButtons.length || !certCards.length) return;
+const galleryFilterControllers = {};
 
-    const applyFilter = (category) => {
+function initCategoryFilter({ buttonSelector, filterAttr, cardSelector, categoryAttr, statusId, noun }) {
+    const filterButtons = Array.from(document.querySelectorAll(buttonSelector));
+    const cards = Array.from(document.querySelectorAll(cardSelector));
+    const countStatus = document.getElementById(statusId);
+    if (!filterButtons.length || !cards.length) return null;
+
+    const applyFilter = (category = 'all') => {
         let visibleCount = 0;
-        certCards.forEach((card) => {
-            const matches = category === 'all' || card.dataset.certCategory === category;
+        cards.forEach((card) => {
+            const matches = category === 'all' || card.dataset[categoryAttr] === category;
             card.classList.toggle('is-filtered-out', !matches);
             card.hidden = !matches;
             if (matches) {
@@ -3016,29 +3017,618 @@ function initCertificateFilters() {
         });
 
         filterButtons.forEach((btn) => {
-            const isActive = btn.dataset.certFilter === category;
+            const isActive = btn.dataset[filterAttr] === category;
             btn.classList.toggle('active', isActive);
             btn.setAttribute('aria-pressed', String(isActive));
         });
 
         if (countStatus) {
-            countStatus.textContent = `Showing ${visibleCount} of ${certCards.length} verified credentials`;
+            countStatus.textContent = `Showing ${visibleCount} of ${cards.length} ${noun}`;
         }
     };
 
     filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            applyFilter(btn.dataset.certFilter || 'all');
+            applyFilter(btn.dataset[filterAttr] || 'all');
         });
+    });
+
+    return { applyFilter };
+}
+
+function initGalleryFilters() {
+    galleryFilterControllers.project = initCategoryFilter({
+        buttonSelector: '.portfolio-filter-btn[data-project-filter]',
+        filterAttr: 'projectFilter',
+        cardSelector: '.portfolio-card[data-project-category]',
+        categoryAttr: 'projectCategory',
+        statusId: 'portfolio-count-status',
+        noun: 'portfolio projects'
+    });
+
+    galleryFilterControllers.certificate = initCategoryFilter({
+        buttonSelector: '.cert-filter-btn[data-cert-filter]',
+        filterAttr: 'certFilter',
+        cardSelector: '.certificate-card[data-cert-category]',
+        categoryAttr: 'certCategory',
+        statusId: 'cert-count-status',
+        noun: 'verified credentials'
     });
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        initPortfolioLightbox();
-        initCertificateFilters();
-    }, { once: true });
-} else {
+function appendHighlightedText(parent, text, query) {
+    const source = String(text || '');
+    const cleanQuery = query.trim().toLowerCase();
+    if (!cleanQuery) {
+        parent.appendChild(document.createTextNode(source));
+        return;
+    }
+
+    const lower = source.toLowerCase();
+    let cursor = 0;
+    let matchIndex = lower.indexOf(cleanQuery, cursor);
+    if (matchIndex === -1) {
+        parent.appendChild(document.createTextNode(source));
+        return;
+    }
+
+    while (matchIndex !== -1) {
+        if (matchIndex > cursor) {
+            parent.appendChild(document.createTextNode(source.slice(cursor, matchIndex)));
+        }
+        const mark = document.createElement('mark');
+        mark.className = 'site-search-match';
+        mark.textContent = source.slice(matchIndex, matchIndex + cleanQuery.length);
+        parent.appendChild(mark);
+        cursor = matchIndex + cleanQuery.length;
+        matchIndex = lower.indexOf(cleanQuery, cursor);
+    }
+
+    if (cursor < source.length) {
+        parent.appendChild(document.createTextNode(source.slice(cursor)));
+    }
+}
+
+function buildSiteSearchIndex() {
+    const entries = [
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'Home',
+            meta: 'Hero introduction, stats, and CV download',
+            keywords: 'home hero intro summary resume',
+            targetSelector: '#home',
+            featured: false
+        },
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'About Me',
+            meta: 'SMK Krian 1 Sidoarjo — Software Engineering (X RPL)',
+            keywords: 'about profile education smk krian 1 sidoarjo',
+            targetSelector: '#about',
+            featured: false
+        },
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'Technical Skills',
+            meta: 'Web & Backend, Robotics & IoT, Hardware & Linux',
+            keywords: 'skills capabilities stack tools',
+            targetSelector: '#skills',
+            featured: false
+        },
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'Latest Projects',
+            meta: '12 portfolio works with categories and HD/SVG lightbox',
+            keywords: 'projects portfolio gallery works',
+            targetSelector: '#portfolio',
+            featured: true
+        },
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'Licenses & Certificates',
+            meta: '14 verified credentials from Sololearn & Dicoding',
+            keywords: 'certificates credentials licenses sololearn dicoding verify',
+            targetSelector: '#certificates',
+            featured: true
+        },
+        {
+            type: 'section',
+            badge: 'Section',
+            title: 'Contact Me',
+            meta: 'Email (dafafairuzrahman@gmail.com), LinkedIn & form',
+            keywords: 'contact email linkedin social message form',
+            targetSelector: '#contact',
+            featured: false
+        },
+        {
+            type: 'section',
+            badge: 'Playground',
+            title: "3D Rubik's Cube Playground",
+            meta: 'Interactive Three.js cube sandbox with auto-scramble & timer',
+            keywords: 'rubik cube 3d playground game scramble threejs',
+            href: 'playground.html',
+            featured: true
+        },
+        {
+            type: 'section',
+            badge: 'Document',
+            title: 'Curriculum Vitae (PDF)',
+            meta: 'Download A4 CV PDF — Dafa Fairuz Rahman',
+            keywords: 'cv pdf resume download linkedin',
+            href: 'cv.pdf',
+            external: true,
+            featured: true
+        }
+    ];
+
+    document.querySelectorAll('#portfolio .portfolio-card').forEach((card, idx) => {
+        const title = card.querySelector('.portfolio-body h3, .portfolio-body h4')?.textContent.trim() || `Project ${idx + 1}`;
+        const category = card.querySelector('.portfolio-category-badge')?.textContent.trim() || 'Project';
+        const desc = card.querySelector('.portfolio-body p')?.textContent.trim() || '';
+        const tags = Array.from(card.querySelectorAll('.project-tags span')).map((el) => el.textContent.trim());
+        entries.push({
+            type: 'project',
+            badge: 'Project',
+            title,
+            meta: `${category} • ${tags.slice(0, 4).join(', ')}`,
+            keywords: `${title} ${category} ${tags.join(' ')} ${desc}`,
+            cardEl: card,
+            previewBtn: card.querySelector('.btn-portfolio-view'),
+            featured: idx === 11 || idx === 10 || idx === 8
+        });
+    });
+
+    document.querySelectorAll('#certificates .certificate-card').forEach((card, idx) => {
+        const title = card.querySelector('.certificate-body h3, .certificate-body h4')?.textContent.trim() || `Certificate ${idx + 1}`;
+        const issuer = card.dataset.certIssuer || 'Issuer';
+        const certDate = card.dataset.certDate || '';
+        const certId = card.dataset.certId || '';
+        const category = card.querySelector('.certificate-category-badge')?.textContent.trim() || 'Certificate';
+        const desc = card.dataset.certDesc || '';
+        entries.push({
+            type: 'certificate',
+            badge: 'Certificate',
+            title,
+            meta: [issuer, certDate, certId].filter(Boolean).join(' • '),
+            keywords: `${title} ${issuer} ${certDate} ${certId} ${category} ${desc}`,
+            cardEl: card,
+            previewBtn: card.querySelector('.btn-certificate-view'),
+            featured: idx === 0 || idx === 1
+        });
+    });
+
+    document.querySelectorAll('#skills .skill-category').forEach((group) => {
+        const heading = group.querySelector('.skill-category-header h3')?.textContent.trim() || 'Skills';
+        const pills = Array.from(group.querySelectorAll('.skill-pill')).map((el) => el.textContent.trim());
+        entries.push({
+            type: 'skill',
+            badge: 'Skills',
+            title: heading,
+            meta: pills.join(' • '),
+            keywords: `${heading} ${pills.join(' ')}`,
+            targetEl: group,
+            featured: false
+        });
+    });
+
+    document.querySelectorAll('#services .services-box').forEach((box) => {
+        const heading = box.querySelector('h3')?.textContent.trim() || 'Service';
+        const tag = box.querySelector('.service-tag')?.textContent.trim() || '';
+        const desc = box.querySelector('p')?.textContent.trim() || '';
+        entries.push({
+            type: 'skill',
+            badge: 'Service',
+            title: heading,
+            meta: tag ? `${tag} • ${desc}` : desc,
+            keywords: `${heading} ${tag} ${desc}`,
+            targetEl: box,
+            featured: false
+        });
+    });
+
+    return entries;
+}
+
+function initSiteSearch() {
+    const headerSearchBtn = document.getElementById('header-search-btn');
+    const searchPanel = document.getElementById('site-search-panel');
+    const searchInput = document.getElementById('site-search-input');
+    const clearBtn = document.getElementById('site-search-clear');
+    const closeBtn = document.getElementById('site-search-close');
+    const scopeButtons = Array.from(document.querySelectorAll('.search-scope-btn[data-search-scope]'));
+    const statusEl = document.getElementById('site-search-status');
+    const resultsEl = document.getElementById('site-search-results');
+    const cornerLauncher = document.getElementById('search-corner-launcher');
+    const cornerTrigger = document.getElementById('search-corner-trigger');
+    const headerEl = document.querySelector('header.header');
+    const meteorToast = document.getElementById('meteor-event-toast');
+    const footerEl = document.querySelector('footer.footer');
+
+    if (!headerSearchBtn || !searchPanel || !searchInput || !resultsEl) return;
+
+    const searchIndex = buildSiteSearchIndex();
+    let isOpen = false;
+    let activeScope = 'all';
+    let selectedIndex = -1;
+    let lastTriggerEl = null;
+    let isFooterVisible = false;
+    let currentMatches = [];
+
+    const pulseElement = (el) => {
+        if (!el) return;
+        el.classList.remove('search-target-pulse');
+        void el.offsetWidth;
+        el.classList.add('search-target-pulse');
+        setTimeout(() => el.classList.remove('search-target-pulse'), 1600);
+    };
+
+    const syncCornerVisibility = () => {
+        if (!cornerLauncher) return;
+        const lightboxActive = document.body.classList.contains('lightbox-open');
+        const toastActive = Boolean(meteorToast && meteorToast.classList.contains('show'));
+        const hideCorner = isOpen || lightboxActive || toastActive || isFooterVisible;
+        cornerLauncher.classList.toggle('is-hidden', hideCorner);
+    };
+
+    const closeSearch = (restoreFocus = false) => {
+        if (!isOpen) return;
+        isOpen = false;
+        searchPanel.hidden = true;
+        headerSearchBtn.setAttribute('aria-expanded', 'false');
+        syncCornerVisibility();
+        if (restoreFocus && lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+            try {
+                lastTriggerEl.focus();
+            } catch {}
+        }
+    };
+
+    const scrollTargetIntoView = (el) => {
+        if (!el) return;
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: el.matches('.portfolio-card, .certificate-card, .skill-category, .services-box') ? 'center' : 'start'
+        });
+    };
+
+    const activateSearchItem = (item, openPreview = false) => {
+        if (!item) return;
+        closeSearch(false);
+
+        if (item.href) {
+            if (item.external) {
+                window.open(item.href, '_blank', 'noopener,noreferrer');
+            } else {
+                window.location.href = item.href;
+            }
+            return;
+        }
+
+        if (item.type === 'project' || item.type === 'certificate') {
+            const card = item.cardEl;
+            if (!card) return;
+            if (card.hidden || card.classList.contains('is-filtered-out')) {
+                galleryFilterControllers[item.type]?.applyFilter('all');
+            }
+            scrollTargetIntoView(card);
+            if (openPreview && item.previewBtn) {
+                setTimeout(() => item.previewBtn.click(), 180);
+            } else {
+                pulseElement(card);
+            }
+            return;
+        }
+
+        const targetEl = item.targetEl || (item.targetSelector ? document.querySelector(item.targetSelector) : null);
+        if (targetEl) {
+            scrollTargetIntoView(targetEl);
+            pulseElement(targetEl);
+        }
+    };
+
+    const scoreEntry = (item, query) => {
+        const lowerTitle = item.title.toLowerCase();
+        const lowerMeta = item.meta.toLowerCase();
+        const lowerKeys = item.keywords.toLowerCase();
+        if (lowerTitle === query) return 100;
+        if (lowerTitle.startsWith(query)) return 85;
+        if (lowerTitle.includes(query)) return 70;
+        if (lowerMeta.includes(query)) return 50;
+        if (lowerKeys.includes(query)) return 30;
+        return 0;
+    };
+
+    const getFilteredMatches = (query, scope) => {
+        const scoped = searchIndex.filter((item) => {
+            if (scope === 'all') return true;
+            if (scope === 'skill') return item.type === 'skill' || item.type === 'section';
+            return item.type === scope;
+        });
+
+        if (!query) {
+            if (scope === 'all') {
+                return scoped.filter((item) => item.featured).slice(0, 8);
+            }
+            return scoped;
+        }
+
+        return scoped
+            .map((item) => ({ item, score: scoreEntry(item, query) }))
+            .filter((entry) => entry.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 16)
+            .map((entry) => entry.item);
+    };
+
+    const syncSelection = () => {
+        const items = Array.from(resultsEl.querySelectorAll('.site-search-item'));
+        items.forEach((el, idx) => {
+            const active = idx === selectedIndex;
+            el.classList.toggle('is-selected', active);
+            el.setAttribute('aria-selected', String(active));
+            if (active) {
+                el.scrollIntoView({ block: 'nearest' });
+            }
+        });
+    };
+
+    const renderResults = () => {
+        const rawQuery = searchInput.value || '';
+        const query = rawQuery.trim().toLowerCase();
+        if (clearBtn) {
+            clearBtn.hidden = rawQuery.length === 0;
+        }
+
+        currentMatches = getFilteredMatches(query, activeScope);
+        selectedIndex = currentMatches.length > 0 ? 0 : -1;
+        resultsEl.innerHTML = '';
+
+        if (statusEl) {
+            if (!query) {
+                statusEl.textContent = activeScope === 'all'
+                    ? 'Quick links — type to search 12 projects, 14 certificates & skills'
+                    : `Showing ${currentMatches.length} items`;
+            } else {
+                statusEl.textContent = `${currentMatches.length} result${currentMatches.length === 1 ? '' : 's'} for "${rawQuery.trim()}"`;
+            }
+        }
+
+        if (!currentMatches.length) {
+            const emptyBox = document.createElement('div');
+            emptyBox.className = 'site-search-empty';
+            emptyBox.textContent = `No matches found for "${rawQuery.trim()}". Try keywords like ESP32, Python, Angular, Linux, or Rubik.`;
+            resultsEl.appendChild(emptyBox);
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        currentMatches.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'site-search-item' + (idx === 0 ? ' is-selected' : '');
+            row.setAttribute('role', 'option');
+            row.setAttribute('tabindex', '0');
+            row.setAttribute('aria-selected', String(idx === 0));
+
+            const mainCol = document.createElement('div');
+            mainCol.className = 'site-search-item-main';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'site-search-item-top';
+
+            const badge = document.createElement('span');
+            badge.className = 'site-search-type';
+            badge.textContent = item.badge;
+            topRow.appendChild(badge);
+
+            const titleEl = document.createElement('span');
+            titleEl.className = 'site-search-title';
+            appendHighlightedText(titleEl, item.title, query);
+            topRow.appendChild(titleEl);
+
+            const metaEl = document.createElement('span');
+            metaEl.className = 'site-search-meta';
+            appendHighlightedText(metaEl, item.meta, query);
+
+            mainCol.appendChild(topRow);
+            mainCol.appendChild(metaEl);
+            row.appendChild(mainCol);
+
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+            actionBtn.className = 'site-search-item-action';
+            if (item.type === 'project' || item.type === 'certificate') {
+                actionBtn.textContent = 'Preview';
+                actionBtn.setAttribute('aria-label', `Preview ${item.title}`);
+                actionBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    activateSearchItem(item, true);
+                });
+            } else {
+                actionBtn.textContent = item.href ? 'Open' : 'Go';
+                actionBtn.setAttribute('aria-label', `Open ${item.title}`);
+                actionBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    activateSearchItem(item, false);
+                });
+            }
+            row.appendChild(actionBtn);
+
+            row.addEventListener('click', () => activateSearchItem(item, false));
+            row.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activateSearchItem(item, false);
+                }
+            });
+
+            fragment.appendChild(row);
+        });
+
+        resultsEl.appendChild(fragment);
+    };
+
+    const openSearch = (triggerEl = headerSearchBtn) => {
+        lastTriggerEl = triggerEl || headerSearchBtn;
+        if (typeof setMobileMenuOpen === 'function' && navbar && navbar.classList.contains('active')) {
+            setMobileMenuOpen(false);
+        }
+        if (bgMenu && bgMenu.open) {
+            bgMenu.open = false;
+        }
+        isOpen = true;
+        searchPanel.hidden = false;
+        headerSearchBtn.setAttribute('aria-expanded', 'true');
+        renderResults();
+        syncCornerVisibility();
+        requestAnimationFrame(() => {
+            searchInput.focus();
+            searchInput.select();
+        });
+    };
+
+    headerSearchBtn.addEventListener('click', () => {
+        if (isOpen) {
+            closeSearch(false);
+        } else {
+            openSearch(headerSearchBtn);
+        }
+    });
+
+    if (cornerTrigger) {
+        cornerTrigger.addEventListener('click', () => {
+            openSearch(cornerTrigger);
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => closeSearch(true));
+    }
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            renderResults();
+            searchInput.focus();
+        });
+    }
+
+    searchInput.addEventListener('input', renderResults);
+
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+            if (!currentMatches.length) return;
+            e.preventDefault();
+            selectedIndex = (selectedIndex + 1) % currentMatches.length;
+            syncSelection();
+        } else if (e.key === 'ArrowUp') {
+            if (!currentMatches.length) return;
+            e.preventDefault();
+            selectedIndex = (selectedIndex - 1 + currentMatches.length) % currentMatches.length;
+            syncSelection();
+        } else if (e.key === 'Enter') {
+            const targetItem = currentMatches[selectedIndex >= 0 ? selectedIndex : 0];
+            if (targetItem) {
+                e.preventDefault();
+                activateSearchItem(targetItem, false);
+            }
+        }
+    });
+
+    scopeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activeScope = btn.dataset.searchScope || 'all';
+            scopeButtons.forEach((scopeBtn) => {
+                const isActive = scopeBtn === btn;
+                scopeBtn.classList.toggle('active', isActive);
+                scopeBtn.setAttribute('aria-pressed', String(isActive));
+            });
+            renderResults();
+            searchInput.focus();
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!isOpen) return;
+        const target = e.target;
+        if (headerEl && headerEl.contains(target)) {
+            if (!searchPanel.contains(target) && !headerSearchBtn.contains(target)) {
+                closeSearch(false);
+            }
+            return;
+        }
+        if (cornerLauncher && cornerLauncher.contains(target)) return;
+        closeSearch(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (isOpen) {
+                closeSearch(true);
+            } else {
+                openSearch(headerSearchBtn);
+            }
+            return;
+        }
+
+        if (e.key === '/' && !isOpen && !document.body.classList.contains('lightbox-open')) {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            const isEditable = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || Boolean(document.activeElement && document.activeElement.isContentEditable);
+            if (!isEditable) {
+                e.preventDefault();
+                openSearch(cornerTrigger || headerSearchBtn);
+            }
+            return;
+        }
+
+        if (e.key === 'Escape' && isOpen) {
+            e.preventDefault();
+            closeSearch(true);
+        }
+    });
+
+    if (bgMenu) {
+        bgMenu.addEventListener('toggle', () => {
+            if (bgMenu.open && isOpen) closeSearch(false);
+        });
+    }
+
+    if ('IntersectionObserver' in window && footerEl) {
+        const footerObserver = new IntersectionObserver((entries) => {
+            isFooterVisible = entries.some((entry) => entry.isIntersecting);
+            syncCornerVisibility();
+        }, { threshold: 0.08 });
+        footerObserver.observe(footerEl);
+    }
+
+    const classObserver = new MutationObserver(() => {
+        if (document.body.classList.contains('lightbox-open') && isOpen) {
+            closeSearch(false);
+        }
+        syncCornerVisibility();
+    });
+    classObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    if (meteorToast) {
+        classObserver.observe(meteorToast, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    syncCornerVisibility();
+}
+
+function initPortfolioFeatures() {
     initPortfolioLightbox();
-    initCertificateFilters();
+    initGalleryFilters();
+    initSiteSearch();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortfolioFeatures, { once: true });
+} else {
+    initPortfolioFeatures();
 }

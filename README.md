@@ -17,7 +17,7 @@ Repositori website portofolio pribadi untuk proyek **Sumatif Akhir Semester (PPL
 2. **Tentang Saya (`#about`)** — Profil singkat siswa RPL dan ketertarikan bidang pengembangan perangkat lunak.
 3. **Keahlian (`#skills`)** — Daftar keahlian pemrograman web, backend, sistem Linux/hardware, serta dasar AI & IoT.
 4. **Layanan (`#services`)** — Bidang fokus utama meliputi keamanan web dasar, robotika/IoT, dan backend.
-5. **Proyek (`#portfolio`)** — 12 proyek latihan dan eksplorasi lengkap dengan pratinjau Lightbox (foto HD dan diagram SVG animasi).
+5. **Proyek (`#portfolio`)** — 12 proyek latihan dan eksplorasi dengan filter kategori (*Web & Apps*, *Robotics & IoT*, *Systems & Security*, *3D & Media*) serta pratinjau Lightbox (foto HD dan diagram SVG animasi).
 6. **Sertifikat (`#certificates`)** — 14 sertifikat online (Sololearn & Dicoding) dengan filter kategori, ID kredensial, tautan verifikasi, dan PDF.
 7. **Kontak (`#contact`)** — Informasi kontak publik, tombol `mailto:` dan salin email, serta formulir pesan dengan validasi sisi klien.
 8. **Halaman `playground.html`** — Playground Kubus Rubik 3D interaktif terpisah dengan *auto-scramble*, mode *Auto Mix* otomatis, pengatur waktu, dan panduan pemula (diakses melalui tombol kubus pada footer).
@@ -25,6 +25,8 @@ Repositori website portofolio pribadi untuk proyek **Sumatif Akhir Semester (PPL
 
 ## Fitur Utama
 
+- Pencarian cepat portofolio (`#header-search-btn`, tombol pendamping pojok kanan bawah, dan pintasan `/` atau `Ctrl+K`) untuk mencari proyek, sertifikat, keahlian, dan bagian halaman secara langsung.
+- Filter kategori terpisah pada galeri Proyek dan Sertifikat yang terintegrasi dengan navigasi Lightbox.
 - Navigasi responsif untuk ukuran layar `360px` sampai `1440px` serta mendukung navigasi keyboard.
 - Pengalih tema **Dark / Light Mode** dan 4 pilihan palet warna yang tersimpan di `localStorage`.
 - Mode hemat daya (**Eco Mode**) otomatis/manual yang menyesuaikan aset gambar dan animasi latar belakang.
