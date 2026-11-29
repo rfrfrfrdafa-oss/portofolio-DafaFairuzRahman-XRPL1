@@ -2205,6 +2205,274 @@ if (pcbTrace) {
 }
 
 
+const LIGHTBOX_FIELD_GUIDES = {
+    'web-ui': {
+        name: 'Web Development & Interactive UI',
+        phaseBadge: 'Active Transition Phase',
+        overview: 'Web Development focuses on structuring semantic HTML, styling responsive layouts with CSS variables/Grid/Flexbox, and adding interactive browser behavior in JavaScript.',
+        progress: 'Current phase: Confident with core HTML5, CSS3, and DOM JavaScript; now transitioning toward TypeScript, Angular components, and preparing for backend fundamentals.',
+        steps: [
+            { label: 'Step 1 • Done', text: 'Semantic HTML5, Responsive CSS (360px–1440px), & Core DOM JavaScript', state: 'done' },
+            { label: 'Step 2 • Current', text: 'Interactive Canvas UI, Lightbox Systems, Filters, Search & Intro TypeScript', state: 'active' },
+            { label: 'Step 3 • Next', text: 'Backend REST APIs, Database Integration & Full-Stack Deployment', state: 'pending' }
+        ]
+    },
+    'frameworks-ts': {
+        name: 'Frontend Frameworks & TypeScript',
+        phaseBadge: 'Early Adoption Phase',
+        overview: 'TypeScript and component frameworks like Angular bring static type safety, structured templates, and modular dependency architecture to larger web applications.',
+        progress: 'Current phase: Completed Google Angular & TypeScript introductory tracks and practicing how typed components fit on top of vanilla web skills.',
+        steps: [
+            { label: 'Step 1 • Done', text: 'HTML5, CSS3, & JavaScript ES6+ Foundations', state: 'done' },
+            { label: 'Step 2 • Current', text: 'Type Annotations, Angular Components & Template Fundamentals', state: 'active' },
+            { label: 'Step 3 • Next', text: 'Full Typed Single-Page Projects Connected to Backend Data', state: 'pending' }
+        ]
+    },
+    'iot-embedded': {
+        name: 'IoT & Electronics Prototyping',
+        phaseBadge: 'Simulation-to-Hardware',
+        overview: 'IoT and embedded prototyping connect microcontroller code (C++ on Arduino/ESP32) with sensors, displays, LED matrices, and actuators to sense and respond to the physical world.',
+        progress: 'Current phase: Moving from Wokwi virtual circuits and manual builds (like finished hydroponic planting) into real sensor/actuator wiring and automated IoT telemetry.',
+        steps: [
+            { label: 'Step 1 • Done', text: 'Wokwi Virtual Circuits, Shift Registers (74HC595) & C++ Timing Logic', state: 'done' },
+            { label: 'Step 2 • Current', text: 'Physical Breadboard Sensor/Servo Builds & ESP32 Matrix Simulation', state: 'active' },
+            { label: 'Step 3 • Next', text: 'Adding Automated IoT Sensors to Hydroponics & Physical ESP32 Hardware', state: 'pending' }
+        ]
+    },
+    'ai-python': {
+        name: 'Applied AI & Python Foundations',
+        phaseBadge: 'Foundational Stage',
+        overview: 'Applied AI and Python span core programming logic, math-driven GUI scripting, responsible dataset bias checks, and accessible ML models like camera gesture classification.',
+        progress: 'Current phase: Still in the foundational stage — studying Python syntax, Dicoding Basic AI concepts, and simple Teachable Machine demos steadily one step at a time.',
+        steps: [
+            { label: 'Step 1 • Current', text: 'Core Python Basics, Intro AI Concepts, Bias Evaluation & Teachable Machine', state: 'active' },
+            { label: 'Step 2 • Next', text: 'Small Practical Python Scripts & Deeper Understanding of ML Workflows', state: 'pending' },
+            { label: 'Step 3 • Goal', text: 'Building Reliable Custom AI Features Inside Web & Hardware Projects', state: 'pending' }
+        ]
+    },
+    'security-systems': {
+        name: 'Linux Systems, Hardware & Security Labs',
+        phaseBadge: 'Foundational Lab Phase',
+        overview: 'Systems and security combine PC hardware assembly/diagnostics with Linux command-line administration, filesystem checks, and practicing defensive web security safely in lab setups.',
+        progress: 'Current phase: Practicing WSL2 (Ubuntu & Kali Linux) terminal workflows, defensive security basics, and real-world PC/laptop hardware troubleshooting.',
+        steps: [
+            { label: 'Step 1 • Current', text: 'WSL2 Ubuntu & Kali Lab Setup, CLI Diagnostics & PC Hardware Assembly', state: 'active' },
+            { label: 'Step 2 • Next', text: 'Structured Web Security Checklists & Documented Lab Testing', state: 'pending' },
+            { label: 'Step 3 • Goal', text: 'Systematic Security Auditing & Defensive Application Hardening', state: 'pending' }
+        ]
+    },
+    'creative-3d': {
+        name: '3D Scenes & Digital Media Production',
+        phaseBadge: 'Completed Explorations',
+        overview: '3D scene architecture and multi-track video editing focus on spatial level layout, lighting physics, audio-visual synchronization, and real-time rendering engines.',
+        progress: 'Current phase: Completed exploratory class and practice works in Unity 6 scene setup and multi-track timeline composition.',
+        steps: [
+            { label: 'Step 1 • Done', text: 'Multi-Track Video Pacing & 3D Scene Hierarchy Basics', state: 'done' },
+            { label: 'Step 2 • Current', text: 'Completed Unity 6 Scene Prototype & Timeline Composition Practice', state: 'active' },
+            { label: 'Step 3 • Optional', text: 'Interactive C# Gameplay Mechanics or WebGL Browser Graphics', state: 'pending' }
+        ]
+    },
+    'general-foundations': {
+        name: 'Computing & Core Literacy',
+        phaseBadge: 'Core Foundations Done',
+        overview: 'Problem decomposition, internet architecture, algorithmic logic, and practical financial planning form the everyday discipline supporting specialized software engineering tracks.',
+        progress: 'Current phase: Core foundation courses completed; applying structured logic directly across web UI, embedded C++, and Python study.',
+        steps: [
+            { label: 'Step 1 • Done', text: 'Computing Fundamentals, Algorithmic Logic & Financial Literacy', state: 'done' },
+            { label: 'Step 2 • Current', text: 'Applying Structured Problem-Solving Across Real SAS Portfolio Works', state: 'active' },
+            { label: 'Step 3 • Next', text: 'Specialized Vocational Tracks in Web, Embedded Systems & AI', state: 'pending' }
+        ]
+    }
+};
+
+const PROJECT_LIGHTBOX_DETAILS = [
+    {
+        fieldKey: 'iot-embedded',
+        phase: 'Completed Simulation',
+        desc: 'Simulated an Arduino Uno (ATmega328P) driving a 74HC595 serial-in parallel-out shift register on Wokwi to control multi-LED sequences safely with only three microcontroller pins.',
+        highlights: 'Bit-shifted serial LED multiplexing (data, clock, latch pins) and virtual circuit verification before hardware wiring.',
+        status: 'Completed in Wokwi simulation; pin-saving control concepts carried forward to physical breadboard and ESP32 prototypes.'
+    },
+    {
+        fieldKey: 'ai-python',
+        phase: 'Completed Web Demo',
+        desc: 'Built an interactive browser Rock-Paper-Scissors ("Gunting / Kertas") webcam game powered by a pre-trained Teachable Machine vision model for real-time hand gesture recognition.',
+        highlights: 'Real-time webcam inference feedback (~89%+ confidence indicator), camera toggle controls, and vanilla JavaScript game state logic.',
+        status: 'Completed web prototype demonstrating accessible browser ML while still building deeper Python & AI theory steadily.'
+    },
+    {
+        fieldKey: 'iot-embedded',
+        phase: 'Planting Done • IoT Pending',
+        desc: 'Constructed a working urban hydroponic cultivation setup using repurposed plastic bottles for water spinach (kangkung), engineered with planned telemetry for water pH, EC, and temperature.',
+        highlights: 'Sustainable container layout, root oxygenation spacing, and planned smart watering/telemetry threshold architecture.',
+        status: 'Manual hydroponic build and planting are complete; next phase is building and connecting the automated IoT sensor module.'
+    },
+    {
+        fieldKey: 'security-systems',
+        phase: 'Completed Workshop',
+        desc: 'Documented SMK RPL hardware engineering practice covering ASUS LGA motherboard slot identification, desktop test-bench assembly, ESD safety checks, and laptop hardware teardown.',
+        highlights: 'Physical component mapping, test-bench booting checks, internal cooling/chassis maintenance, and troubleshooting basics.',
+        status: 'Completed school workshop practice supporting the Security & System Diagnostics capability.'
+    },
+    {
+        fieldKey: 'creative-3d',
+        phase: 'Completed Practice',
+        desc: 'Produced a structured 02:16 multi-track video timeline combining layered video clips, timed cuts, playback speed scaling (0.7x), and aligned background audio tracks.',
+        highlights: 'Multi-layer track organization, clean cut timing, layer hierarchy, and visual-audio pacing control.',
+        status: 'Completed as practical multimedia editing exploration.'
+    },
+    {
+        fieldKey: 'ai-python',
+        phase: 'Completed Desktop App',
+        desc: 'Developed a Python Tkinter GUI application that renders a live analog clock and formatted Indonesian date display using sine and cosine trigonometric calculations per tick.',
+        highlights: 'Real-time canvas vector geometry (hour, minute, second hand trigonometry) and clean standalone Tkinter desktop loop.',
+        status: 'Completed standalone desktop utility while steadily strengthening foundational Python skills.'
+    },
+    {
+        fieldKey: 'creative-3d',
+        phase: 'Completed Exploration',
+        desc: 'Created an introductory 3D scene ("GetStarted_Scene") in Unity 6 (6000.0.4f1 DX12) with ordered platform geometry, Directional Light, SkyNight skybox materials, and floating collectible stars.',
+        highlights: 'Unity 6 editor hierarchy setup, platform collision spacing, lighting contrast, and 3D scene staging.',
+        status: 'Completed exploratory 3D level layout exercise inside Unity 6.'
+    },
+    {
+        fieldKey: 'security-systems',
+        phase: 'Active Lab Setup',
+        desc: 'Configured a dual-distribution Windows Subsystem for Linux (WSL2) environment combining Ubuntu and Kali Linux for Bash CLI workflows, ext4 filesystem diagnostics, and isolated lab testing.',
+        highlights: 'Windows-to-Linux `/mnt/c` file interoperability, terminal inspection, storage diagnostics, and defensive security lab exercises.',
+        status: 'Active local lab environment used continuously for Linux command-line fluency and basic security learning.'
+    },
+    {
+        fieldKey: 'iot-embedded',
+        phase: 'Physical Hardware Tested',
+        desc: 'Wired and tested a real Arduino Uno breadboard prototype linking an HC-SR04 ultrasonic rangefinder, a backlit 16x2 LCD display, and an SG90 micro servo motor for live proximity actuation.',
+        highlights: 'Real hardware breadboard wiring, centimeter distance calculation displayed live on 16x2 LCD, and angle mapping to SG90 servo.',
+        status: 'Tested and working on physical Arduino Uno hardware; bridges virtual simulation to real-world robotics & IoT.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Completed Creative App',
+        desc: 'Engineered an interactive web music player with a 6-axis radial audio frequency visualizer built using JavaScript, Node.js tooling, JSON track data, OpenType typography, and custom GLSL (.frag) shaders.',
+        highlights: 'Web Audio API frequency bin visualization, custom GLSL fragment glow shaders, and structured JSON track metadata.',
+        status: 'Completed creative frontend/WebGL audio showcase exploring dynamic real-time graphics in the browser.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Live Active Portfolio',
+        desc: 'Designed and published this SAS portfolio platform with Light/Dark modes, 4 theme palettes, Eco scaling, Canvas meteor/constellation physics, Quick Search, category filters, and a standalone 3D Rubik\'s Cube Playground.',
+        highlights: 'Responsive 360px–1440px UI, accessible keyboard controls, Swarm multiplayer cursor rebuild mode, HD/SVG lightbox, and 14 verified credentials.',
+        status: 'Live in production (GitHub Pages, Netlify & Vercel) and actively refined for the SMK Krian 1 SAS evaluation.'
+    },
+    {
+        fieldKey: 'iot-embedded',
+        phase: 'Wokwi Simulation Stage',
+        desc: 'Authored embedded C++ firmware (nexa_matrix_boot.ino) for an ESP32 DevKit driving a 16x16 WS2812B LED matrix through a non-blocking boot state machine (TEST_CORNERS -> TEST_ALL_PIXELS -> STATIC_FACE) in Wokwi.',
+        highlights: 'Millis()-based non-blocking BootStage enum transitions, 256-pixel RGB array mapping, and clean diagnostic boot sequence.',
+        status: 'Boot sequence verified in Wokwi simulation; next phase is assembling and flashing physical ESP32 LED matrix hardware.'
+    }
+];
+
+const CERT_LIGHTBOX_DETAILS = [
+    {
+        fieldKey: 'web-ui',
+        phase: 'Verified Core Credential',
+        desc: 'Completed Sololearn\'s intermediate JavaScript track covering ES6+ syntax, callbacks/asynchronous flows, array transforms, DOM traversal, and modular client-side logic.',
+        highlights: 'Topics: Arrow functions, destructuring, closures, promises/async concepts, events, and structured browser scripting.',
+        status: 'Actively applied across this portfolio\'s Lightbox modal, category filters, Quick Search engine, and 3D Playground.'
+    },
+    {
+        fieldKey: 'frameworks-ts',
+        phase: 'Transition Track Verified',
+        desc: 'Completed the Angular course co-developed with the Angular Team at Google, introducing component architecture, templates, data binding, services, and dependency injection.',
+        highlights: 'Topics: Modular component lifecycle, reactive UI templates, dependency injection patterns, and SPA routing concepts.',
+        status: 'Currently in transition phase: exploring how component frameworks scale beyond vanilla DOM JavaScript.'
+    },
+    {
+        fieldKey: 'frameworks-ts',
+        phase: 'Transition Track Verified',
+        desc: 'Earned Sololearn TypeScript certification focusing on static type annotations, interfaces, union types, safer code refactoring, and modern AI-era coding workflows.',
+        highlights: 'Topics: Static typing, interfaces, compiler diagnostics, and predictable refactoring before scaling larger JS codebases.',
+        status: 'Strengthening static typing knowledge as a bridge from vanilla JavaScript toward structured frameworks and backend code.'
+    },
+    {
+        fieldKey: 'ai-python',
+        phase: 'Foundational Study Verified',
+        desc: 'Completed specialized training on evaluating dataset imbalance, recognizing hidden algorithmic bias, fairness metrics, and practical mitigation techniques for trustworthy AI systems.',
+        highlights: 'Topics: Dataset sampling fairness, bias detection metrics, ethical AI guardrails, and evaluation awareness.',
+        status: 'Completed during foundational AI study — directly supports responsible handling of small ML demos and training data.'
+    },
+    {
+        fieldKey: 'frameworks-ts',
+        phase: 'Verified Track',
+        desc: 'Completed Front-end for Beginners developed with the Google Angular team, covering modern structured markup, responsive layout fundamentals, and clean UI component thinking.',
+        highlights: 'Topics: Clean UI page structure, layout styling patterns, interactive DOM behavior, and framework readiness.',
+        status: 'Applied across portfolio section structure and responsive breakpoints from 360px mobile to 1440px desktop.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Verified Core Credential',
+        desc: 'Completed Sololearn\'s end-to-end Web Development track uniting semantic HTML5 structure, CSS3 styling and layout responsiveness, with interactive JavaScript functionality.',
+        highlights: 'Topics: Multi-page document structure, CSS selectors/box model/Flexbox, form handling, and interactive JS scripting.',
+        status: 'Core competency verified and visibly demonstrated throughout the live cosmic portfolio website and 404/playground pages.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Foundation Completed',
+        desc: 'Completed Introduction to JavaScript focusing on variables, data types, conditionals, loops, functions, objects, and core DOM event listeners.',
+        highlights: 'Topics: Procedural logic, browser event handling, conditional branching, and basic debugging.',
+        status: 'Completed foundation prerequisite that enabled progressing into JavaScript Intermediate and interactive web features.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Foundation Completed',
+        desc: 'Completed Introduction to CSS covering selectors, specificity, the CSS box model, Flexbox/Grid positioning, typography styling, and visual transitions.',
+        highlights: 'Topics: CSS cascade & specificity, Flexbox/Grid layouts, spacing systems, and responsive media queries.',
+        status: 'Applied across multi-theme CSS variables (Ocean/Forest/Amber/Rose), Dark/Light mode, and symmetrical responsive headers.'
+    },
+    {
+        fieldKey: 'web-ui',
+        phase: 'Foundation Completed',
+        desc: 'Completed Introduction to HTML mastering semantic landmarks, accessible forms, media embedding, image alt text, and clean heading hierarchy.',
+        highlights: 'Topics: Semantic `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, accessible attributes, and form semantics.',
+        status: 'Applied directly to meet SMK Krian 1 SAS semantic HTML and accessibility compliance standards.'
+    },
+    {
+        fieldKey: 'general-foundations',
+        phase: 'Foundation Completed',
+        desc: 'Completed Sololearn Tech for Everyone examining how computers process data, how the web and networks operate, cloud concepts, and digital problem-solving basics.',
+        highlights: 'Topics: Computing architecture overview, internet protocols, data representation, and modern software ecosystems.',
+        status: 'Provides foundational computing context behind Linux WSL2 labs, web hosting (GitHub Pages/Netlify), and IoT systems.'
+    },
+    {
+        fieldKey: 'general-foundations',
+        phase: 'Foundation Completed',
+        desc: 'Completed Coding Foundations strengthening algorithmic thinking, flow control, logical problem decomposition, and foundational data structures.',
+        highlights: 'Topics: Step-by-step problem breakdown, loops, branching logic, reusable routines, and trace debugging.',
+        status: 'Applied continuously across C++ microcontroller state machines (ESP32/Arduino), Python scripting, and JavaScript.'
+    },
+    {
+        fieldKey: 'ai-python',
+        phase: 'Foundational Study Verified',
+        desc: 'Completed Dicoding Indonesia\'s official Memulai Pemrograman dengan Python course covering Python data structures, control flow, functions, OOP principles, and standard libraries.',
+        highlights: 'Topics: Lists/dictionaries, functions, classes/OOP basics, modular scripts, and Python ecosystem orientation.',
+        status: 'Currently in foundational AI/Python phase — reinforcing syntax through small utilities like the Tkinter analog clock.'
+    },
+    {
+        fieldKey: 'ai-python',
+        phase: 'Foundational Study Verified',
+        desc: 'Completed Dicoding Indonesia\'s Belajar Dasar AI exploring core artificial intelligence concepts, machine learning vs deep learning, neural networks, and real-world use cases.',
+        highlights: 'Topics: AI workflow overview, supervised/unsupervised learning basics, neural networks, and responsible AI data habits.',
+        status: 'Still building deeper comfort step by step from core AI concepts alongside browser Teachable Machine experiments.'
+    },
+    {
+        fieldKey: 'general-foundations',
+        phase: 'Foundation Completed',
+        desc: 'Completed Dicoding Indonesia\'s Introduction to Financial Literacy covering personal budgeting, saving principles, risk awareness, and structured financial planning.',
+        highlights: 'Topics: Budgeting habits, expense prioritization, saving fundamentals, and long-term planning discipline.',
+        status: 'Completed supporting life-skill certification alongside core software engineering and technical courses.'
+    }
+];
+
 let isPortfolioLightboxInitialized = false;
 function initPortfolioLightbox() {
     if (isPortfolioLightboxInitialized) return;
@@ -2225,8 +2493,22 @@ function initPortfolioLightbox() {
     const counterEl = document.getElementById('lightbox-counter');
     const categoryEl = document.getElementById('lightbox-category');
     const titleEl = document.getElementById('lightbox-title');
+    const phasePillEl = document.getElementById('lightbox-phase-pill');
     const tagsContainer = document.getElementById('lightbox-tags');
     const descEl = document.getElementById('lightbox-desc');
+    const spec1LabelEl = document.getElementById('lightbox-spec-1-label');
+    const spec1ValueEl = document.getElementById('lightbox-spec-1-value');
+    const spec2LabelEl = document.getElementById('lightbox-spec-2-label');
+    const spec2ValueEl = document.getElementById('lightbox-spec-2-value');
+    const tabDetailsBtn = document.getElementById('lightbox-tab-details');
+    const tabFieldBtn = document.getElementById('lightbox-tab-field');
+    const panelDetails = document.getElementById('lightbox-panel-details');
+    const panelField = document.getElementById('lightbox-panel-field');
+    const fieldTitleEl = document.getElementById('lightbox-field-title');
+    const fieldPhaseEl = document.getElementById('lightbox-field-phase');
+    const fieldDescEl = document.getElementById('lightbox-field-desc');
+    const fieldProgressEl = document.getElementById('lightbox-field-progress');
+    const fieldStepperEl = document.getElementById('lightbox-field-stepper');
     const lightboxStage = document.getElementById('lightbox-stage');
     const mediaWrap = document.getElementById('lightbox-media-wrap');
     const zoomInBtn = document.getElementById('lightbox-zoom-in');
@@ -2635,6 +2917,60 @@ function initPortfolioLightbox() {
         applyCurrentProjectMedia(false);
     };
 
+    const setInfoTab = (tab = 'details') => {
+        const showField = tab === 'field';
+        if (tabDetailsBtn) {
+            tabDetailsBtn.classList.toggle('active', !showField);
+            tabDetailsBtn.setAttribute('aria-selected', showField ? 'false' : 'true');
+        }
+        if (tabFieldBtn) {
+            tabFieldBtn.classList.toggle('active', showField);
+            tabFieldBtn.setAttribute('aria-selected', showField ? 'true' : 'false');
+        }
+        if (panelDetails) {
+            panelDetails.classList.toggle('active', !showField);
+            panelDetails.hidden = showField;
+        }
+        if (panelField) {
+            panelField.classList.toggle('active', showField);
+            panelField.hidden = !showField;
+        }
+    };
+
+    const renderFieldDetails = (detail) => {
+        const fieldKey = (detail && detail.fieldKey && LIGHTBOX_FIELD_GUIDES[detail.fieldKey])
+            ? detail.fieldKey
+            : 'general-foundations';
+        const guide = LIGHTBOX_FIELD_GUIDES[fieldKey];
+        if (!guide) return;
+
+        if (fieldTitleEl) fieldTitleEl.textContent = guide.name;
+        if (fieldPhaseEl) fieldPhaseEl.textContent = guide.phaseBadge;
+        if (fieldDescEl) fieldDescEl.textContent = guide.overview;
+        if (fieldProgressEl) fieldProgressEl.textContent = guide.progress;
+
+        if (fieldStepperEl) {
+            fieldStepperEl.innerHTML = '';
+            const steps = Array.isArray(guide.steps) ? guide.steps : [];
+            steps.forEach(step => {
+                const item = document.createElement('div');
+                item.className = `lightbox-stage-step is-${step.state || 'pending'}`;
+
+                const labelEl = document.createElement('span');
+                labelEl.className = 'lightbox-stage-label';
+                labelEl.textContent = step.label || '';
+
+                const textEl = document.createElement('span');
+                textEl.className = 'lightbox-stage-text';
+                textEl.textContent = step.text || '';
+
+                item.appendChild(labelEl);
+                item.appendChild(textEl);
+                fieldStepperEl.appendChild(item);
+            });
+        }
+    };
+
     const renderProject = (idx, gallery = activeGallery) => {
         activeGallery = gallery === 'certificate' ? 'certificate' : 'portfolio';
         const list = getActiveList();
@@ -2650,6 +2986,9 @@ function initPortfolioLightbox() {
         const displayPos = navPos >= 0 ? navPos + 1 : idx + 1;
         const displayTotal = navList.length;
 
+        const detail = isCert ? CERT_LIGHTBOX_DETAILS[idx] : PROJECT_LIGHTBOX_DETAILS[idx];
+        const fallbackDesc = proj.desc;
+
         if (counterEl) {
             counterEl.textContent = isCert
                 ? `Certificate ${displayPos} of ${displayTotal}`
@@ -2657,7 +2996,27 @@ function initPortfolioLightbox() {
         }
         if (categoryEl) categoryEl.textContent = proj.category;
         if (titleEl) titleEl.innerHTML = proj.titleHTML;
-        if (descEl) descEl.textContent = proj.desc;
+        if (phasePillEl) {
+            phasePillEl.textContent = (detail && detail.phase)
+                ? detail.phase
+                : (isCert ? 'Verified Study' : 'Completed Work');
+        }
+        if (descEl) {
+            descEl.textContent = (detail && detail.desc) ? detail.desc : fallbackDesc;
+        }
+        if (spec1LabelEl) {
+            spec1LabelEl.textContent = isCert ? 'Topics & Competencies Covered' : 'Technical Highlights';
+        }
+        if (spec1ValueEl) {
+            spec1ValueEl.textContent = (detail && detail.highlights) ? detail.highlights : fallbackDesc;
+        }
+        if (spec2LabelEl) {
+            spec2LabelEl.textContent = isCert ? 'Applied Portfolio Proof & Phase' : 'Current Phase & Next Step';
+        }
+        if (spec2ValueEl) {
+            spec2ValueEl.textContent = (detail && detail.status) ? detail.status : '';
+        }
+        renderFieldDetails(detail);
 
         if (tagsContainer) {
             tagsContainer.innerHTML = '';
@@ -2682,6 +3041,7 @@ function initPortfolioLightbox() {
             pauseOutsideWeb();
             lightbox.classList.add('active');
             lightbox.setAttribute('aria-hidden', 'false');
+            setInfoTab('details');
             renderProject(idx, targetGallery);
             if (closeBtn) closeBtn.focus();
         } catch (err) {
@@ -2899,6 +3259,20 @@ function initPortfolioLightbox() {
         if (e.target.closest('#lightbox-fullscreen-btn')) {
             e.preventDefault();
             toggleFullscreen();
+            return;
+        }
+
+        const infoTabBtn = e.target.closest('[data-lightbox-tab]');
+        if (infoTabBtn && lightbox.contains(infoTabBtn)) {
+            e.preventDefault();
+            setInfoTab(infoTabBtn.getAttribute('data-lightbox-tab'));
+            return;
+        }
+
+        if (e.target.closest('#lightbox-phase-pill') || e.target.closest('#lightbox-category')) {
+            e.preventDefault();
+            const isFieldVisible = panelField && !panelField.hidden;
+            setInfoTab(isFieldVisible ? 'details' : 'field');
             return;
         }
 

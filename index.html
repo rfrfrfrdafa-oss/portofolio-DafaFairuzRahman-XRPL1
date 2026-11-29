@@ -78,7 +78,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=57">
+    <link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -1604,9 +1604,48 @@
             </div>
 
             <div class="lightbox-info">
-                <h3 class="lightbox-title" id="lightbox-title">Project Title</h3>
+                <div class="lightbox-info-top">
+                    <h3 class="lightbox-title" id="lightbox-title">Project Title</h3>
+                    <button type="button" class="lightbox-phase-pill" id="lightbox-phase-pill" title="View field explanation and current phase">Phase</button>
+                </div>
                 <div class="lightbox-tags" id="lightbox-tags"></div>
-                <p class="lightbox-desc" id="lightbox-desc">Project description goes here.</p>
+                <div class="lightbox-detail-tabs" role="tablist" aria-label="Item details and field overview">
+                    <button type="button" class="lightbox-tab-btn active" id="lightbox-tab-details" data-lightbox-tab="details" role="tab" aria-selected="true" aria-controls="lightbox-panel-details">
+                        <i class='bx bx-detail' aria-hidden="true"></i>
+                        <span>Full Details</span>
+                    </button>
+                    <button type="button" class="lightbox-tab-btn" id="lightbox-tab-field" data-lightbox-tab="field" role="tab" aria-selected="false" aria-controls="lightbox-panel-field">
+                        <i class='bx bx-compass' aria-hidden="true"></i>
+                        <span>Field Guide &amp; Phase</span>
+                    </button>
+                </div>
+                <div class="lightbox-tab-panel active" id="lightbox-panel-details" role="tabpanel" aria-labelledby="lightbox-tab-details">
+                    <p class="lightbox-desc" id="lightbox-desc">Project description goes here.</p>
+                    <div class="lightbox-spec-grid" id="lightbox-spec-grid">
+                        <div class="lightbox-spec-card">
+                            <strong id="lightbox-spec-1-label">Technical Highlights</strong>
+                            <p id="lightbox-spec-1-value"></p>
+                        </div>
+                        <div class="lightbox-spec-card">
+                            <strong id="lightbox-spec-2-label">Current Phase &amp; Next Step</strong>
+                            <p id="lightbox-spec-2-value"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="lightbox-tab-panel" id="lightbox-panel-field" role="tabpanel" aria-labelledby="lightbox-tab-field" hidden>
+                    <div class="lightbox-field-card">
+                        <div class="lightbox-field-header">
+                            <div>
+                                <span class="lightbox-field-eyebrow">Discipline Overview</span>
+                                <h4 class="lightbox-field-title" id="lightbox-field-title">Field Name</h4>
+                            </div>
+                            <span class="lightbox-field-phase-badge" id="lightbox-field-phase">Current Phase</span>
+                        </div>
+                        <p class="lightbox-field-desc" id="lightbox-field-desc"></p>
+                        <p class="lightbox-field-progress" id="lightbox-field-progress"></p>
+                        <div class="lightbox-field-stepper" id="lightbox-field-stepper" aria-label="Learning progression stages"></div>
+                    </div>
+                </div>
                 <div class="lightbox-actions">
                     <div class="lightbox-mode-toggle-footer" id="lightbox-mode-toggle-footer">
                         <span class="mode-label"><i class='bx bx-slider-alt'></i> View Mode:</span>
@@ -1636,7 +1675,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
 
-    <script src="script.js?v=39"></script>
+    <script src="script.js?v=40"></script>
 
     <script src="swarm.js?v=8" defer></script>
 </body>

@@ -30,7 +30,7 @@ Repositori website portofolio pribadi untuk proyek **Sumatif Akhir Semester (PPL
 - Navigasi responsif untuk ukuran layar `360px` sampai `1440px` serta mendukung navigasi keyboard.
 - Pengalih tema **Dark / Light Mode** dan 4 pilihan palet warna yang tersimpan di `localStorage`.
 - Mode hemat daya (**Eco Mode**) otomatis/manual yang menyesuaikan aset gambar dan animasi latar belakang.
-- Lightbox proyek dan sertifikat dengan fitur zoom, pan, serta pintasan keyboard (`Esc`, panah kiri/kanan, `+`, `-`, `0`).
+- Lightbox proyek dan sertifikat dengan fitur zoom, pan, pratinjau penuh, serta tab **Full Details** dan **Field Guide & Phase** (penjelasan bidang, status fase belajar terkini, dan progres bertahap) plus pintasan keyboard (`Esc`, panah kiri/kanan, `+`, `-`, `0`).
 - Bebas data pribadi sensitif (tidak mencantumkan nomor telepon pribadi, alamat lengkap, NIK, atau NISN).
 
 ## Struktur Folder
