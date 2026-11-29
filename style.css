@@ -1849,15 +1849,15 @@ section {
 
 .services-container {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.2rem;
 }
 
 .services-box {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 2.2rem;
-    padding: 4rem 3rem;
+    padding: 3.4rem 2.2rem;
     text-align: center;
     backdrop-filter: blur(12px);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1904,17 +1904,17 @@ section {
 }
 
 .services-box h3 {
-    font-size: 2.3rem;
+    font-size: 2.15rem;
     font-weight: 700;
     color: var(--text-color);
     margin-bottom: 1.4rem;
 }
 
 .services-box p {
-    font-size: 1.5rem;
-    line-height: 1.75;
+    font-size: 1.48rem;
+    line-height: 1.72;
     color: var(--text-muted);
-    margin-bottom: 2.5rem;
+    margin-bottom: 2.4rem;
     flex: 1;
 }
 
@@ -1933,11 +1933,15 @@ section {
 }
 
 :root[data-service-icons="rainbow"] .services-box:nth-child(2) .service-icon {
-    animation-delay: -1.67s;
+    animation-delay: -1.25s;
 }
 
 :root[data-service-icons="rainbow"] .services-box:nth-child(3) .service-icon {
-    animation-delay: -3.33s;
+    animation-delay: -2.5s;
+}
+
+:root[data-service-icons="rainbow"] .services-box:nth-child(4) .service-icon {
+    animation-delay: -3.75s;
 }
 
 @keyframes services-icon-rainbow {
@@ -3995,6 +3999,9 @@ body.lightbox-open .orbital-d-ring {
     .skills-container,
     .services-container {
         gap: 2.2rem;
+    }
+    .services-container {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 

@@ -1586,7 +1586,7 @@ ScrollReveal().reveal('.about-content', { origin: 'right' }); } } catch (e) {}
 
 
 try { if (typeof Typed !== 'undefined' && document.querySelector('.multiple-text')) { window.typedInstance = new Typed('.multiple-text', {
-    strings: ['Backend Developer', 'Web Developer', 'Robotics & IoT Enthusiast', 'AI Explorer'],
+    strings: ['Web & UI Developer', 'IoT & Prototyping Builder', 'Applied AI Explorer', 'Software Engineering Student'],
     typeSpeed: 65,
     backSpeed: 45,
     backDelay: 1500,
