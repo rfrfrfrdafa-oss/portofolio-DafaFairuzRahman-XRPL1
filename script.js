@@ -1,4 +1,14 @@
 
+const getI18n = () => (typeof window !== 'undefined' && window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N : null);
+const i18nText = (key, fallback, ...args) => {
+    const i18n = getI18n();
+    if (i18n && typeof i18n.t === 'function') {
+        const val = i18n.t(key, ...args);
+        if (val !== undefined && val !== null) return val;
+    }
+    return typeof fallback === 'function' ? fallback(...args) : fallback;
+};
+
 let menuIcon = document.querySelector('#menu-icon');
 let navbar = document.querySelector('.navbar');
 
@@ -7,7 +17,10 @@ const setMobileMenuOpen = isOpen => {
     menuIcon.classList.toggle('bx-x', isOpen);
     navbar.classList.toggle('active', isOpen);
     menuIcon.setAttribute('aria-expanded', String(isOpen));
-    menuIcon.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+    menuIcon.setAttribute(
+        'aria-label',
+        isOpen ? i18nText('menuCloseLabel', 'Close navigation menu') : i18nText('menuOpenLabel', 'Open navigation menu')
+    );
     if (isOpen) {
         const bgMenu = document.getElementById('background-menu');
         if (bgMenu && bgMenu.open) bgMenu.open = false;
@@ -167,6 +180,25 @@ const stopBackgroundEffect = (clearPreference = true) => {
     }
 };
 
+const syncSchemeToggleUi = (isLight = document.documentElement.dataset.scheme === 'light') => {
+    if (!schemeToggle) return;
+    schemeToggle.setAttribute('aria-checked', String(isLight));
+    schemeToggle.setAttribute(
+        'title',
+        isLight ? i18nText('schemeSwitchToDark', 'Switch to dark appearance') : i18nText('schemeSwitchToLight', 'Switch to light appearance')
+    );
+    const labelSpan = schemeToggle.querySelector('span');
+    if (labelSpan) {
+        labelSpan.textContent = isLight ? i18nText('schemeLight', 'Light') : i18nText('schemeDark', 'Dark');
+    }
+
+    const schemeIcon = schemeToggle.querySelector('i');
+    if (schemeIcon) {
+        schemeIcon.classList.toggle('bx-sun', isLight);
+        schemeIcon.classList.toggle('bx-moon', !isLight);
+    }
+};
+
 const applyScheme = (scheme, persist = false, resetCustomBackground = false) => {
     const isLight = scheme === 'light';
     const root = document.documentElement;
@@ -181,15 +213,7 @@ const applyScheme = (scheme, persist = false, resetCustomBackground = false) => 
     }
 
     root.dataset.scheme = isLight ? 'light' : 'dark';
-    if (schemeToggle) {
-        schemeToggle.setAttribute('aria-checked', String(isLight));
-        schemeToggle.setAttribute('title', `Switch to ${isLight ? 'dark' : 'light'} appearance`);
-        schemeToggle.querySelector('span').textContent = isLight ? 'Light' : 'Dark';
-
-        const schemeIcon = schemeToggle.querySelector('i');
-        schemeIcon.classList.toggle('bx-sun', isLight);
-        schemeIcon.classList.toggle('bx-moon', !isLight);
-    }
+    syncSchemeToggleUi(isLight);
 
 
     if (isLight) {
@@ -259,8 +283,8 @@ let isEcoAutoDetected = typeof window !== 'undefined' && typeof window.__isEcoAu
 
 const showEcoMeteorNotice = () => {
     const noticeText = isEcoAutoDetected
-        ? 'Maaf, perangkat atau ukuran layar Anda terlalu kecil untuk mode ini.'
-        : 'Anda mengaktifkan mode Eco. Jika ingin menggunakan efek ini, sebaiknya dimatikan terlebih dahulu.';
+        ? i18nText('ecoNoticeAuto', 'Sorry, your device or screen size is too small for this effect.')
+        : i18nText('ecoNoticeManual', 'Eco mode is active. Turn off Eco mode first to enable this effect.');
 
     if (backgroundEffectStatus) {
         backgroundEffectStatus.textContent = noticeText;
@@ -279,11 +303,13 @@ const showEcoMeteorNotice = () => {
     }
 
     if (meteorEventToast && toastEventTitle && toastEventDesc) {
-        toastEventTitle.textContent = isEcoAutoDetected ? 'Perangkat Tidak Mendukung' : 'Mode Eco Sedang Aktif';
+        toastEventTitle.textContent = isEcoAutoDetected
+            ? i18nText('ecoToastTitleAuto', 'Device Unsupported')
+            : i18nText('ecoToastTitleManual', 'Eco Mode Active');
         toastEventDesc.textContent = noticeText;
         const toastBadge = meteorEventToast.querySelector('.toast-badge');
         if (toastBadge) {
-            toastBadge.textContent = 'Eco Mode Notice';
+            toastBadge.textContent = i18nText('ecoToastBadge', 'Eco Mode Notice');
             toastBadge.style.background = 'rgba(16, 185, 129, 0.2)';
             toastBadge.style.color = '#10b981';
             toastBadge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
@@ -328,51 +354,54 @@ const updatePortfolioCardsImageSource = (isEco) => {
 };
 window.updatePortfolioCardsImageSource = updatePortfolioCardsImageSource;
 
-const applyPerfMode = (mode, persist = false) => {
+const syncPerfToggleUi = (mode = document.documentElement.dataset.perfMode || 'high') => {
     const isEco = mode === 'eco';
-    document.documentElement.dataset.perfMode = mode;
-
     if (perfToggle) {
         perfToggle.setAttribute('aria-checked', String(isEco));
         perfToggle.title = isEco
-            ? 'Performance Mode: Eco (Click to switch to High Performance)'
-            : 'Performance Mode: High (Click to switch to Eco / Battery Saver)';
+            ? i18nText('perfEcoTitle', 'Performance Mode: Eco (Click to switch to High Performance)')
+            : i18nText('perfHighTitle', 'Performance Mode: High (Click to switch to Eco / Battery Saver)');
         const textSpan = perfToggle.querySelector('.perf-toggle-text');
         const icon = perfToggle.querySelector('i');
         if (textSpan) {
-            textSpan.textContent = isEco ? 'Eco' : 'High';
+            textSpan.textContent = isEco ? i18nText('perfEco', 'Eco') : i18nText('perfHigh', 'High');
         }
         if (icon) {
             icon.className = isEco ? 'bx bx-leaf' : 'bx bx-tachometer';
         }
     }
 
-
     if (meteorShowerToggle) {
         if (isEco) {
             meteorShowerToggle.setAttribute('aria-disabled', 'true');
             meteorShowerToggle.title = isEcoAutoDetected
-                ? 'Dinonaktifkan: Perangkat/layar terlalu kecil untuk mode ini'
-                : 'Dinonaktifkan dalam Mode Eco (Matikan Mode Eco untuk mengaktifkan)';
+                ? i18nText('meteorDisabledAuto', 'Disabled: Device/screen too small for this effect')
+                : i18nText('meteorDisabledManual', 'Disabled in Eco Mode (Turn off Eco Mode to enable)');
         } else {
             meteorShowerToggle.removeAttribute('aria-disabled');
-            meteorShowerToggle.title = 'Toggle meteor shower trails';
+            meteorShowerToggle.title = i18nText('meteorToggleTitle', 'Toggle meteor shower trails');
         }
     }
-
 
     const heroMeteorBadge = document.getElementById('hero-meteor-btn');
     if (heroMeteorBadge) {
+        const badgeTitle = i18nText('heroBadgeTitle', 'Software Engineering • SMK Krian 1');
         if (isEco) {
             heroMeteorBadge.removeAttribute('role');
             heroMeteorBadge.removeAttribute('tabindex');
-            heroMeteorBadge.title = 'Software Engineering • SMK Krian 1';
+            heroMeteorBadge.title = badgeTitle;
         } else {
             heroMeteorBadge.setAttribute('role', 'button');
             heroMeteorBadge.setAttribute('tabindex', '0');
-            heroMeteorBadge.title = 'Software Engineering • SMK Krian 1';
+            heroMeteorBadge.title = badgeTitle;
         }
     }
+};
+
+const applyPerfMode = (mode, persist = false) => {
+    const isEco = mode === 'eco';
+    document.documentElement.dataset.perfMode = mode;
+    syncPerfToggleUi(mode);
 
 
     updatePortfolioCardsImageSource(isEco);
@@ -575,8 +604,8 @@ if (backgroundMenu) {
         if (backgroundMenu.open && document.documentElement.dataset.perfMode === 'eco') {
             if (backgroundEffectStatus && !backgroundEffectStatus.textContent) {
                 backgroundEffectStatus.textContent = isEcoAutoDetected
-                    ? 'Mode Eco aktif otomatis untuk perangkat/layar ini.'
-                    : 'Mode Eco aktif. Efek meteor dan video diistirahatkan.';
+                    ? i18nText('ecoAutoBgStatus', 'Eco mode enabled automatically for this device/screen.')
+                    : i18nText('ecoManualBgStatus', 'Eco mode active. Meteor and video effects are paused.');
             }
         }
     });
@@ -595,8 +624,8 @@ const startVideoBackground = async (persist = true) => {
     root.dataset.backgroundEffect = 'video';
     videoBackgroundButton.setAttribute('aria-pressed', 'true');
     backgroundVideo.hidden = false;
-    backgroundEffectStatus.textContent = 'Loading cinematic video scene…';
-    recommendDarkMode('Video backgrounds look more cinematic in dark mode and keep the foreground easy to read.');
+    backgroundEffectStatus.textContent = i18nText('videoLoading', 'Loading cinematic video scene…');
+    recommendDarkMode(i18nText('videoRecommendDark', 'Video backgrounds look more cinematic in dark mode and keep the foreground easy to read.'));
 
     if (persist) {
         try {
@@ -608,17 +637,17 @@ const startVideoBackground = async (persist = true) => {
         if (root.dataset.perfMode === 'eco') {
             backgroundVideo.pause();
             if (root.dataset.backgroundEffect !== 'video') return;
-            backgroundEffectStatus.textContent = 'Cinematic video paused (Eco mode active).';
+            backgroundEffectStatus.textContent = i18nText('videoPausedEco', 'Cinematic video paused (Eco mode active).');
         } else {
             await backgroundVideo.play();
             if (root.dataset.backgroundEffect !== 'video') return;
-            backgroundEffectStatus.textContent = 'Cinematic video scene active.';
+            backgroundEffectStatus.textContent = i18nText('videoActive', 'Cinematic video scene active.');
         }
     } catch (error) {
         if (root.dataset.backgroundEffect !== 'video' || error.name === 'AbortError') return;
         console.error('Could not play video background:', error);
         stopBackgroundEffect();
-        backgroundEffectStatus.textContent = 'Could not play the video background.';
+        backgroundEffectStatus.textContent = i18nText('videoError', 'Could not play the video background.');
     }
 };
 
@@ -1078,24 +1107,37 @@ class MeteorShower {
         if (this.isCosmicEventActive) return;
         this.isCosmicEventActive = true;
 
+        const localizedEvents = i18nText('cosmicEvents', null);
+        const eventCopy = (idx, fallbackTitle, fallbackDesc) => {
+            const entry = Array.isArray(localizedEvents) ? localizedEvents[idx] : null;
+            return {
+                title: (entry && entry.title) || fallbackTitle,
+                desc: (entry && entry.desc) || fallbackDesc
+            };
+        };
+
+        const e0 = eventCopy(0, 'Perseid Meteor Storm', 'Intense cosmic debris cluster entering the atmosphere');
+        const e1 = eventCopy(1, 'Geminids Stardust Surge', 'Ionized stardust wave blazing across local space sector');
+        const e2 = eventCopy(2, 'Superbolide Fireball Event', 'Rare giant cosmic fireball detected on collision trajectory!');
+
         const events = [
             {
-                title: 'Perseid Meteor Storm',
-                desc: 'Intense cosmic debris cluster entering the atmosphere',
+                title: e0.title,
+                desc: e0.desc,
                 count: this.isMobile ? 8 : 22,
                 waves: this.isMobile ? 2 : 3,
                 bolide: false
             },
             {
-                title: 'Geminids Stardust Surge',
-                desc: 'Ionized stardust wave blazing across local space sector',
+                title: e1.title,
+                desc: e1.desc,
                 count: this.isMobile ? 6 : 18,
                 waves: 2,
                 bolide: false
             },
             {
-                title: 'Superbolide Fireball Event',
-                desc: 'Rare giant cosmic fireball detected on collision trajectory!',
+                title: e2.title,
+                desc: e2.desc,
                 count: this.isMobile ? 4 : 15,
                 waves: 2,
                 bolide: true
@@ -1122,6 +1164,14 @@ class MeteorShower {
         if (!meteorEventToast) return;
         if (toastEventTitle) toastEventTitle.textContent = event.title;
         if (toastEventDesc) toastEventDesc.textContent = event.desc;
+
+        const toastBadge = meteorEventToast.querySelector('.toast-badge');
+        if (toastBadge) {
+            toastBadge.textContent = i18nText('cosmicToastBadge', 'Cosmic Event Detected');
+            toastBadge.style.background = '';
+            toastBadge.style.color = '';
+            toastBadge.style.borderColor = '';
+        }
 
         meteorEventToast.setAttribute('aria-hidden', 'false');
         meteorEventToast.classList.add('show');
@@ -1442,7 +1492,7 @@ if (meteorShowerToggle && meteorShower) {
         }
         meteorShower.setActive(!meteorShower.active, true);
         if (meteorShower.active) {
-            recommendDarkMode('Meteor trails are recommended in dark mode for a clearer night-sky effect.');
+            recommendDarkMode(i18nText('meteorRecommendDark', 'Meteor trails are recommended in dark mode for a clearer night-sky effect.'));
         }
         backgroundMenu.open = true;
     });
@@ -1586,7 +1636,7 @@ ScrollReveal().reveal('.about-content', { origin: 'right' }); } } catch (e) {}
 
 
 try { if (typeof Typed !== 'undefined' && document.querySelector('.multiple-text')) { window.typedInstance = new Typed('.multiple-text', {
-    strings: ['Web & UI Developer', 'IoT & Prototyping Builder', 'Applied AI Explorer', 'Software Engineering Student'],
+    strings: i18nText('typedStrings', ['Web & UI Developer', 'IoT & Prototyping Builder', 'Applied AI Explorer', 'Software Engineering Student']),
     typeSpeed: 65,
     backSpeed: 45,
     backDelay: 1500,
@@ -1605,10 +1655,10 @@ if (readMoreBtn && moreText) {
         const isVisible = moreText.classList.contains('visible');
         if (isVisible) {
             moreText.classList.remove('visible');
-            readMoreBtn.textContent = 'Read More';
+            readMoreBtn.textContent = i18nText('readMore', 'Read More');
         } else {
             moreText.classList.add('visible');
-            readMoreBtn.textContent = 'Read Less';
+            readMoreBtn.textContent = i18nText('readLess', 'Read Less');
         }
     });
 }
@@ -1646,18 +1696,18 @@ if (contactForm) {
         if (!input) return '';
         const val = input.value.trim();
         if (input === nameInput) {
-            if (!val) return 'Please enter your full name.';
-            if (val.length < 2) return 'Name must be at least 2 characters long.';
+            if (!val) return i18nText('errNameRequired', 'Please enter your full name.');
+            if (val.length < 2) return i18nText('errNameShort', 'Name must be at least 2 characters long.');
         } else if (input === emailInput) {
-            if (!val) return 'Please enter your email address.';
-            if (!emailPattern.test(val)) return 'Please enter a valid email address (example: name@domain.com).';
+            if (!val) return i18nText('errEmailRequired', 'Please enter your email address.');
+            if (!emailPattern.test(val)) return i18nText('errEmailInvalid', 'Please enter a valid email address (example: name@domain.com).');
         } else if (input === phoneInput) {
-            if (val && !phonePattern.test(val)) return 'Please enter a valid phone number (7-18 digits) or leave it blank.';
+            if (val && !phonePattern.test(val)) return i18nText('errPhoneInvalid', 'Please enter a valid phone number (7-18 digits) or leave it blank.');
         } else if (input === subjectInput) {
-            if (val && val.length < 3) return 'Subject must be at least 3 characters or left blank.';
+            if (val && val.length < 3) return i18nText('errSubjectShort', 'Subject must be at least 3 characters or left blank.');
         } else if (input === messageInput) {
-            if (!val) return 'Please write your message before sending.';
-            if (val.length < 10) return 'Message must be at least 10 characters long.';
+            if (!val) return i18nText('errMessageRequired', 'Please write your message before sending.');
+            if (val.length < 10) return i18nText('errMessageShort', 'Message must be at least 10 characters long.');
         }
         return '';
     };
@@ -1707,7 +1757,11 @@ if (contactForm) {
         if (errorCount > 0) {
             if (formStatus) {
                 formStatus.hidden = false;
-                formStatus.textContent = `Please fix ${errorCount} highlighted field${errorCount > 1 ? 's' : ''} before submitting.`;
+                formStatus.textContent = i18nText(
+                    'errFormSummary',
+                    (count) => `Please fix ${count} highlighted field${count > 1 ? 's' : ''} before submitting.`,
+                    errorCount
+                );
             }
             if (firstInvalid) firstInvalid.focus();
             return;
@@ -1762,17 +1816,17 @@ if (contactForm) {
 
         const modalTitle = document.createElement('h2');
         modalTitle.id = 'feedback-modal-title';
-        modalTitle.textContent = 'Thank you!';
+        modalTitle.textContent = i18nText('modalSuccessTitle', 'Thank you!');
 
         const modalText = document.createElement('p');
         modalText.className = 'feedback-modal-message';
-        modalText.textContent = 'Your message has been sent successfully.';
+        modalText.textContent = i18nText('modalSuccessBody', 'Your message has been sent successfully.');
 
         const modalActions = document.createElement('div');
         modalActions.className = 'feedback-modal-actions';
 
         const actionHint = document.createElement('p');
-        actionHint.textContent = 'Select OK to close this message.';
+        actionHint.textContent = i18nText('modalSuccessHint', 'Select OK to close this message.');
 
         const modalBtn = document.createElement('button');
         modalBtn.type = 'button';
@@ -1840,15 +1894,15 @@ if (copyEmailBtn) {
         if (success) {
             copyEmailBtn.classList.add('is-copied');
             if (icon) icon.className = 'bx bx-check';
-            if (label) label.textContent = 'Copied!';
+            if (label) label.textContent = i18nText('copied', 'Copied!');
         } else {
-            if (label) label.textContent = 'Copy Failed';
+            if (label) label.textContent = i18nText('copyFailed', 'Copy Failed');
         }
 
         copyResetTimer = setTimeout(() => {
             copyEmailBtn.classList.remove('is-copied');
             if (icon) icon.className = 'bx bx-copy';
-            if (label) label.textContent = 'Copy Email';
+            if (label) label.textContent = i18nText('copyEmail', 'Copy Email');
         }, 2200);
     };
 
@@ -2628,6 +2682,35 @@ function initPortfolioLightbox() {
         };
     });
 
+    const refreshDataFromDom = () => {
+        projects.forEach((proj) => {
+            const card = proj.cardEl;
+            if (!card) return;
+            const catBadge = card.querySelector('.portfolio-category-badge');
+            const h4 = card.querySelector('.portfolio-body h3, .portfolio-body h4');
+            const p = card.querySelector('.portfolio-body p');
+            proj.category = catBadge ? catBadge.textContent.trim() : 'Project';
+            proj.titleHTML = h4 ? h4.innerHTML : 'Project Title';
+            proj.titleText = h4 ? h4.textContent.trim() : 'Project Title';
+            proj.desc = p ? p.textContent.trim() : '';
+        });
+
+        const localizedCerts = getI18n()?.getCertDetails?.() || null;
+        certificates.forEach((cert) => {
+            const card = cert.cardEl;
+            if (!card) return;
+            const catBadge = card.querySelector('.certificate-category-badge');
+            const h4 = card.querySelector('.certificate-body h3, .certificate-body h4');
+            const localizedDetail = localizedCerts ? localizedCerts[cert.index] : null;
+            cert.category = catBadge ? catBadge.textContent.trim() : 'Certificate';
+            cert.titleHTML = h4 ? h4.innerHTML : 'Certificate';
+            cert.titleText = h4 ? h4.textContent.trim() : 'Certificate';
+            cert.desc = (localizedDetail && localizedDetail.desc)
+                ? localizedDetail.desc
+                : (card.dataset.certDesc || `Verified completion certificate issued by ${cert.issuer} on ${cert.issuedDate} (Credential ID: ${cert.certId}).`);
+        });
+    };
+
     const updateTransform = (animate = true) => {
         if (!imgEl) return;
 
@@ -2826,15 +2909,21 @@ function initPortfolioLightbox() {
             if (hdLink) {
                 hdLink.href = proj.pdfUrl || targetSrc;
                 hdLink.removeAttribute('download');
-                hdLink.title = 'Open original certificate PDF in new tab';
+                hdLink.title = i18nText('lightboxOpenPdfTitle', 'Open original certificate PDF in new tab');
                 const labelSpan = hdLink.querySelector('span');
-                if (labelSpan) labelSpan.textContent = 'Open Original PDF';
+                if (labelSpan) labelSpan.textContent = i18nText('lightboxOpenPdf', 'Open Original PDF');
             }
             if (verifyLink) {
                 if (proj.verifyUrl) {
                     verifyLink.href = proj.verifyUrl;
                     verifyLink.hidden = false;
-                    verifyLink.title = `Verify ${proj.titleText} (${proj.certId}) on ${proj.issuer || 'Issuer'}`;
+                    verifyLink.title = i18nText(
+                        'lightboxVerifyTitle',
+                        (title, id, issuer) => `Verify ${title} (${id}) on ${issuer || 'Issuer'}`,
+                        proj.titleText,
+                        proj.certId,
+                        proj.issuer
+                    );
                 } else {
                     verifyLink.hidden = true;
                 }
@@ -2859,10 +2948,10 @@ function initPortfolioLightbox() {
                 hdLink.href = targetSrc;
                 hdLink.removeAttribute('download');
                 hdLink.title = currentViewMode === 'svg'
-                    ? 'Open animated SVG in a new tab'
-                    : 'Open full-resolution image in a new tab';
+                    ? i18nText('lightboxOpenSvgTitle', 'Open animated SVG in a new tab')
+                    : i18nText('lightboxOpenImgTitle', 'Open full-resolution image in a new tab');
                 const labelSpan = hdLink.querySelector('span');
-                if (labelSpan) labelSpan.textContent = 'Open in New Tab';
+                if (labelSpan) labelSpan.textContent = i18nText('lightboxOpenNewTab', 'Open in New Tab');
             }
             if (verifyLink) {
                 verifyLink.hidden = true;
@@ -2938,10 +3027,11 @@ function initPortfolioLightbox() {
     };
 
     const renderFieldDetails = (detail) => {
-        const fieldKey = (detail && detail.fieldKey && LIGHTBOX_FIELD_GUIDES[detail.fieldKey])
+        const fieldGuides = getI18n()?.getFieldGuides?.() || LIGHTBOX_FIELD_GUIDES;
+        const fieldKey = (detail && detail.fieldKey && fieldGuides[detail.fieldKey])
             ? detail.fieldKey
             : 'general-foundations';
-        const guide = LIGHTBOX_FIELD_GUIDES[fieldKey];
+        const guide = fieldGuides[fieldKey];
         if (!guide) return;
 
         if (fieldTitleEl) fieldTitleEl.textContent = guide.name;
@@ -2986,32 +3076,39 @@ function initPortfolioLightbox() {
         const displayPos = navPos >= 0 ? navPos + 1 : idx + 1;
         const displayTotal = navList.length;
 
-        const detail = isCert ? CERT_LIGHTBOX_DETAILS[idx] : PROJECT_LIGHTBOX_DETAILS[idx];
+        const detailMap = isCert
+            ? (getI18n()?.getCertDetails?.() || CERT_LIGHTBOX_DETAILS)
+            : (getI18n()?.getProjectDetails?.() || PROJECT_LIGHTBOX_DETAILS);
+        const detail = detailMap[idx];
         const fallbackDesc = proj.desc;
 
         if (counterEl) {
             counterEl.textContent = isCert
-                ? `Certificate ${displayPos} of ${displayTotal}`
-                : `Project ${displayPos} of ${displayTotal}`;
+                ? i18nText('lightboxCertCounter', (pos, total) => `Certificate ${pos} of ${total}`, displayPos, displayTotal)
+                : i18nText('lightboxProjectCounter', (pos, total) => `Project ${pos} of ${total}`, displayPos, displayTotal);
         }
         if (categoryEl) categoryEl.textContent = proj.category;
         if (titleEl) titleEl.innerHTML = proj.titleHTML;
         if (phasePillEl) {
             phasePillEl.textContent = (detail && detail.phase)
                 ? detail.phase
-                : (isCert ? 'Verified Study' : 'Completed Work');
+                : (isCert ? i18nText('lightboxDefaultCertPhase', 'Verified Study') : i18nText('lightboxDefaultProjPhase', 'Completed Work'));
         }
         if (descEl) {
             descEl.textContent = (detail && detail.desc) ? detail.desc : fallbackDesc;
         }
         if (spec1LabelEl) {
-            spec1LabelEl.textContent = isCert ? 'Topics & Competencies Covered' : 'Technical Highlights';
+            spec1LabelEl.textContent = isCert
+                ? i18nText('lightboxCertSpec1', 'Topics & Competencies Covered')
+                : i18nText('lightboxProjSpec1', 'Technical Highlights');
         }
         if (spec1ValueEl) {
             spec1ValueEl.textContent = (detail && detail.highlights) ? detail.highlights : fallbackDesc;
         }
         if (spec2LabelEl) {
-            spec2LabelEl.textContent = isCert ? 'Applied Portfolio Proof & Phase' : 'Current Phase & Next Step';
+            spec2LabelEl.textContent = isCert
+                ? i18nText('lightboxCertSpec2', 'Applied Portfolio Proof & Phase')
+                : i18nText('lightboxProjSpec2', 'Current Phase & Next Step');
         }
         if (spec2ValueEl) {
             spec2ValueEl.textContent = (detail && detail.status) ? detail.status : '';
@@ -3312,7 +3409,13 @@ function initPortfolioLightbox() {
     });
 
     window.__portfolioLightboxEngine = {
-        refreshMedia: () => applyCurrentProjectMedia(false)
+        refreshMedia: () => applyCurrentProjectMedia(false),
+        refreshLanguage: () => {
+            refreshDataFromDom();
+            if (lightbox.classList.contains('active')) {
+                renderProject(currentIndex, activeGallery);
+            }
+        }
     };
 
     document.addEventListener('keydown', (e) => {
@@ -3373,16 +3476,19 @@ function initPortfolioLightbox() {
 
 const galleryFilterControllers = {};
 
-function initCategoryFilter({ buttonSelector, filterAttr, cardSelector, categoryAttr, statusId, noun }) {
+function initCategoryFilter({ buttonSelector, filterAttr, cardSelector, categoryAttr, statusId, noun, nounKey }) {
     const filterButtons = Array.from(document.querySelectorAll(buttonSelector));
     const cards = Array.from(document.querySelectorAll(cardSelector));
     const countStatus = document.getElementById(statusId);
     if (!filterButtons.length || !cards.length) return null;
 
+    let activeCategory = 'all';
+
     const applyFilter = (category = 'all') => {
+        activeCategory = category || 'all';
         let visibleCount = 0;
         cards.forEach((card) => {
-            const matches = category === 'all' || card.dataset[categoryAttr] === category;
+            const matches = activeCategory === 'all' || card.dataset[categoryAttr] === activeCategory;
             card.classList.toggle('is-filtered-out', !matches);
             card.hidden = !matches;
             if (matches) {
@@ -3391,13 +3497,20 @@ function initCategoryFilter({ buttonSelector, filterAttr, cardSelector, category
         });
 
         filterButtons.forEach((btn) => {
-            const isActive = btn.dataset[filterAttr] === category;
+            const isActive = btn.dataset[filterAttr] === activeCategory;
             btn.classList.toggle('active', isActive);
             btn.setAttribute('aria-pressed', String(isActive));
         });
 
         if (countStatus) {
-            countStatus.textContent = `Showing ${visibleCount} of ${cards.length} ${noun}`;
+            const displayNoun = nounKey ? i18nText(nounKey, noun) : noun;
+            countStatus.textContent = i18nText(
+                'showingCount',
+                (visible, total, itemNoun) => `Showing ${visible} of ${total} ${itemNoun}`,
+                visibleCount,
+                cards.length,
+                displayNoun
+            );
         }
     };
 
@@ -3407,7 +3520,10 @@ function initCategoryFilter({ buttonSelector, filterAttr, cardSelector, category
         });
     });
 
-    return { applyFilter };
+    return {
+        applyFilter,
+        refreshLanguage: () => applyFilter(activeCategory)
+    };
 }
 
 function initGalleryFilters() {
@@ -3417,7 +3533,8 @@ function initGalleryFilters() {
         cardSelector: '.portfolio-card[data-project-category]',
         categoryAttr: 'projectCategory',
         statusId: 'portfolio-count-status',
-        noun: 'portfolio projects'
+        noun: 'portfolio projects',
+        nounKey: 'projectNoun'
     });
 
     galleryFilterControllers.certificate = initCategoryFilter({
@@ -3426,7 +3543,8 @@ function initGalleryFilters() {
         cardSelector: '.certificate-card[data-cert-category]',
         categoryAttr: 'certCategory',
         statusId: 'cert-count-status',
-        noun: 'verified credentials'
+        noun: 'verified credentials',
+        nounKey: 'certNoun'
     });
 }
 
@@ -3464,109 +3582,113 @@ function appendHighlightedText(parent, text, query) {
 }
 
 function buildSiteSearchIndex() {
+    const sectionBadge = i18nText('searchBadgeSection', 'Section');
     const entries = [
         {
             type: 'section',
-            badge: 'Section',
-            title: 'Home',
-            meta: 'Hero introduction, stats, and CV download',
-            keywords: 'home hero intro summary resume',
+            badge: sectionBadge,
+            title: i18nText('searchSectionHomeTitle', 'Home'),
+            meta: i18nText('searchSectionHomeMeta', 'Hero introduction, stats, and CV download'),
+            keywords: `${i18nText('searchSectionHomeKeys', 'home hero intro summary resume')} home hero intro beranda`,
             targetSelector: '#home',
             featured: false
         },
         {
             type: 'section',
-            badge: 'Section',
-            title: 'About Me',
-            meta: 'SMK Krian 1 Sidoarjo — Software Engineering (X RPL)',
-            keywords: 'about profile education smk krian 1 sidoarjo',
+            badge: sectionBadge,
+            title: i18nText('searchSectionAboutTitle', 'About Me'),
+            meta: i18nText('searchSectionAboutMeta', 'SMK Krian 1 Sidoarjo — Software Engineering (X RPL)'),
+            keywords: `${i18nText('searchSectionAboutKeys', 'about profile education smk krian 1 sidoarjo')} about tentang profil`,
             targetSelector: '#about',
             featured: false
         },
         {
             type: 'section',
-            badge: 'Section',
-            title: 'Technical Skills',
-            meta: 'Web & Backend, Robotics & IoT, Hardware & Linux',
-            keywords: 'skills capabilities stack tools',
+            badge: sectionBadge,
+            title: i18nText('searchSectionSkillsTitle', 'Technical Skills'),
+            meta: i18nText('searchSectionSkillsMeta', 'Web & Programming, Robotics & IoT, Hardware & Tools'),
+            keywords: `${i18nText('searchSectionSkillsKeys', 'skills capabilities stack tools')} skills keahlian kemampuan`,
             targetSelector: '#skills',
             featured: false
         },
         {
             type: 'section',
-            badge: 'Section',
-            title: 'Latest Projects',
-            meta: '12 portfolio works with categories and HD/SVG lightbox',
-            keywords: 'projects portfolio gallery works',
+            badge: sectionBadge,
+            title: i18nText('searchSectionProjectsTitle', 'Latest Projects'),
+            meta: i18nText('searchSectionProjectsMeta', '12 portfolio works with categories and HD/SVG lightbox'),
+            keywords: `${i18nText('searchSectionProjectsKeys', 'projects portfolio gallery works')} projects proyek karya`,
             targetSelector: '#portfolio',
             featured: true
         },
         {
             type: 'section',
-            badge: 'Section',
-            title: 'Licenses & Certificates',
-            meta: '14 verified credentials from Sololearn & Dicoding',
-            keywords: 'certificates credentials licenses sololearn dicoding verify',
+            badge: sectionBadge,
+            title: i18nText('searchSectionCertsTitle', 'Licenses & Certificates'),
+            meta: i18nText('searchSectionCertsMeta', '14 verified credentials from Sololearn & Dicoding'),
+            keywords: `${i18nText('searchSectionCertsKeys', 'certificates credentials licenses sololearn dicoding verify')} certificates sertifikat`,
             targetSelector: '#certificates',
             featured: true
         },
         {
             type: 'section',
-            badge: 'Section',
-            title: 'Contact Me',
-            meta: 'Email (dafafairuzrahman@gmail.com), LinkedIn & form',
-            keywords: 'contact email linkedin social message form',
+            badge: sectionBadge,
+            title: i18nText('searchSectionContactTitle', 'Contact Me'),
+            meta: i18nText('searchSectionContactMeta', 'Email (dafafairuzrahman@gmail.com), LinkedIn & form'),
+            keywords: `${i18nText('searchSectionContactKeys', 'contact email linkedin social message form')} contact kontak`,
             targetSelector: '#contact',
             featured: false
         },
         {
             type: 'section',
-            badge: 'Playground',
-            title: "3D Rubik's Cube Playground",
-            meta: 'Interactive Three.js cube sandbox with auto-scramble & timer',
-            keywords: 'rubik cube 3d playground game scramble threejs',
+            badge: i18nText('searchBadgePlayground', 'Playground'),
+            title: i18nText('searchSectionPlaygroundTitle', "3D Rubik's Cube Playground"),
+            meta: i18nText('searchSectionPlaygroundMeta', 'Interactive Three.js cube sandbox with auto-scramble & timer'),
+            keywords: `${i18nText('searchSectionPlaygroundKeys', 'rubik cube 3d playground game scramble threejs')} rubik kubus`,
             href: 'playground.html',
             featured: true
         },
         {
             type: 'section',
-            badge: 'Document',
-            title: 'Curriculum Vitae (PDF)',
-            meta: 'Download A4 CV PDF — Dafa Fairuz Rahman',
-            keywords: 'cv pdf resume download linkedin',
+            badge: i18nText('searchBadgeDocument', 'Document'),
+            title: i18nText('searchSectionCvTitle', 'Curriculum Vitae (PDF)'),
+            meta: i18nText('searchSectionCvMeta', 'Download A4 CV PDF — Dafa Fairuz Rahman'),
+            keywords: `${i18nText('searchSectionCvKeys', 'cv pdf resume download linkedin')} cv resume daftar riwayat hidup`,
             href: 'cv.pdf',
             external: true,
             featured: true
         }
     ];
 
+    const projectBadge = i18nText('searchBadgeProject', 'Project');
     document.querySelectorAll('#portfolio .portfolio-card').forEach((card, idx) => {
         const title = card.querySelector('.portfolio-body h3, .portfolio-body h4')?.textContent.trim() || `Project ${idx + 1}`;
-        const category = card.querySelector('.portfolio-category-badge')?.textContent.trim() || 'Project';
+        const category = card.querySelector('.portfolio-category-badge')?.textContent.trim() || projectBadge;
         const desc = card.querySelector('.portfolio-body p')?.textContent.trim() || '';
         const tags = Array.from(card.querySelectorAll('.project-tags span')).map((el) => el.textContent.trim());
+        const detailHints = PROJECT_LIGHTBOX_DETAILS[idx]?.highlights || '';
         entries.push({
             type: 'project',
-            badge: 'Project',
+            badge: projectBadge,
             title,
             meta: `${category} • ${tags.slice(0, 4).join(', ')}`,
-            keywords: `${title} ${category} ${tags.join(' ')} ${desc}`,
+            keywords: `${title} ${category} ${tags.join(' ')} ${desc} ${detailHints}`,
             cardEl: card,
             previewBtn: card.querySelector('.btn-portfolio-view'),
             featured: idx === 11 || idx === 10 || idx === 8
         });
     });
 
+    const certBadge = i18nText('searchBadgeCertificate', 'Certificate');
     document.querySelectorAll('#certificates .certificate-card').forEach((card, idx) => {
         const title = card.querySelector('.certificate-body h3, .certificate-body h4')?.textContent.trim() || `Certificate ${idx + 1}`;
         const issuer = card.dataset.certIssuer || 'Issuer';
         const certDate = card.dataset.certDate || '';
         const certId = card.dataset.certId || '';
-        const category = card.querySelector('.certificate-category-badge')?.textContent.trim() || 'Certificate';
+        const category = card.querySelector('.certificate-category-badge')?.textContent.trim() || certBadge;
         const desc = card.dataset.certDesc || '';
         entries.push({
             type: 'certificate',
-            badge: 'Certificate',
+            badge: certBadge,
             title,
             meta: [issuer, certDate, certId].filter(Boolean).join(' • '),
             keywords: `${title} ${issuer} ${certDate} ${certId} ${category} ${desc}`,
@@ -3576,12 +3698,13 @@ function buildSiteSearchIndex() {
         });
     });
 
+    const skillsBadge = i18nText('searchBadgeSkills', 'Skills');
     document.querySelectorAll('#skills .skill-category').forEach((group) => {
-        const heading = group.querySelector('.skill-category-header h3')?.textContent.trim() || 'Skills';
+        const heading = group.querySelector('.skill-category-header h3')?.textContent.trim() || skillsBadge;
         const pills = Array.from(group.querySelectorAll('.skill-pill')).map((el) => el.textContent.trim());
         entries.push({
             type: 'skill',
-            badge: 'Skills',
+            badge: skillsBadge,
             title: heading,
             meta: pills.join(' • '),
             keywords: `${heading} ${pills.join(' ')}`,
@@ -3590,13 +3713,14 @@ function buildSiteSearchIndex() {
         });
     });
 
+    const serviceBadge = i18nText('searchBadgeService', 'Service');
     document.querySelectorAll('#services .services-box').forEach((box) => {
-        const heading = box.querySelector('h3')?.textContent.trim() || 'Service';
+        const heading = box.querySelector('h3')?.textContent.trim() || serviceBadge;
         const tag = box.querySelector('.service-tag')?.textContent.trim() || '';
         const desc = box.querySelector('p')?.textContent.trim() || '';
         entries.push({
             type: 'skill',
-            badge: 'Service',
+            badge: serviceBadge,
             title: heading,
             meta: tag ? `${tag} • ${desc}` : desc,
             keywords: `${heading} ${tag} ${desc}`,
@@ -3625,7 +3749,7 @@ function initSiteSearch() {
 
     if (!headerSearchBtn || !searchPanel || !searchInput || !resultsEl) return;
 
-    const searchIndex = buildSiteSearchIndex();
+    let searchIndex = buildSiteSearchIndex();
     let isOpen = false;
     let activeScope = 'all';
     let selectedIndex = -1;
@@ -3766,17 +3890,26 @@ function initSiteSearch() {
         if (statusEl) {
             if (!query) {
                 statusEl.textContent = activeScope === 'all'
-                    ? 'Quick links — type to search 12 projects, 14 certificates & skills'
-                    : `Showing ${currentMatches.length} items`;
+                    ? i18nText('searchStatusDefault', 'Quick links — type to search 12 projects, 14 certificates & skills')
+                    : i18nText('searchStatusScope', (count) => `Showing ${count} items`, currentMatches.length);
             } else {
-                statusEl.textContent = `${currentMatches.length} result${currentMatches.length === 1 ? '' : 's'} for "${rawQuery.trim()}"`;
+                statusEl.textContent = i18nText(
+                    'searchStatusQuery',
+                    (count, term) => `${count} result${count === 1 ? '' : 's'} for "${term}"`,
+                    currentMatches.length,
+                    rawQuery.trim()
+                );
             }
         }
 
         if (!currentMatches.length) {
             const emptyBox = document.createElement('div');
             emptyBox.className = 'site-search-empty';
-            emptyBox.textContent = `No matches found for "${rawQuery.trim()}". Try keywords like ESP32, Python, Angular, Linux, or Rubik.`;
+            emptyBox.textContent = i18nText(
+                'searchEmpty',
+                (term) => `No matches found for "${term}". Try keywords like ESP32, Python, Angular, Linux, or Rubik.`,
+                rawQuery.trim()
+            );
             resultsEl.appendChild(emptyBox);
             return;
         }
@@ -3817,15 +3950,15 @@ function initSiteSearch() {
             actionBtn.type = 'button';
             actionBtn.className = 'site-search-item-action';
             if (item.type === 'project' || item.type === 'certificate') {
-                actionBtn.textContent = 'Preview';
-                actionBtn.setAttribute('aria-label', `Preview ${item.title}`);
+                actionBtn.textContent = i18nText('searchPreview', 'Preview');
+                actionBtn.setAttribute('aria-label', i18nText('searchPreviewAria', (title) => `Preview ${title}`, item.title));
                 actionBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     activateSearchItem(item, true);
                 });
             } else {
-                actionBtn.textContent = item.href ? 'Open' : 'Go';
-                actionBtn.setAttribute('aria-label', `Open ${item.title}`);
+                actionBtn.textContent = item.href ? i18nText('searchOpen', 'Open') : i18nText('searchGo', 'Go');
+                actionBtn.setAttribute('aria-label', i18nText('searchOpenAria', (title) => `Open ${title}`, item.title));
                 actionBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     activateSearchItem(item, false);
@@ -3993,12 +4126,75 @@ function initSiteSearch() {
     }
 
     syncCornerVisibility();
+
+    window.__portfolioSearchRefresh = () => {
+        searchIndex = buildSiteSearchIndex();
+        if (isOpen) {
+            renderResults();
+        }
+    };
 }
 
 function initPortfolioFeatures() {
     initPortfolioLightbox();
     initGalleryFilters();
     initSiteSearch();
+
+    const i18n = getI18n();
+    const langToggle = document.getElementById('lang-toggle');
+
+    window.__portfolioI18nRefresh = (lang) => {
+        syncSchemeToggleUi();
+        syncPerfToggleUi();
+
+        if (menuIcon && navbar) {
+            const isOpen = navbar.classList.contains('active');
+            menuIcon.setAttribute(
+                'aria-label',
+                isOpen ? i18nText('menuCloseLabel', 'Close navigation menu') : i18nText('menuOpenLabel', 'Open navigation menu')
+            );
+        }
+
+        if (readMoreBtn && moreText) {
+            readMoreBtn.textContent = moreText.classList.contains('visible')
+                ? i18nText('readLess', 'Read Less')
+                : i18nText('readMore', 'Read More');
+        }
+
+        if (copyEmailBtn) {
+            const label = copyEmailBtn.querySelector('span');
+            if (label) {
+                label.textContent = copyEmailBtn.classList.contains('is-copied')
+                    ? i18nText('copied', 'Copied!')
+                    : i18nText('copyEmail', 'Copy Email');
+            }
+        }
+
+        if (i18n && typeof i18n.restartTypedForLanguage === 'function') {
+            i18n.restartTypedForLanguage(lang);
+        }
+
+        if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.refreshLanguage === 'function') {
+            window.__portfolioLightboxEngine.refreshLanguage();
+        }
+
+        galleryFilterControllers.project?.refreshLanguage?.();
+        galleryFilterControllers.certificate?.refreshLanguage?.();
+        if (typeof window.__portfolioSearchRefresh === 'function') {
+            window.__portfolioSearchRefresh();
+        }
+    };
+
+    if (langToggle && i18n) {
+        langToggle.addEventListener('click', () => {
+            const nextLang = i18n.getLang() === 'id' ? 'en' : 'id';
+            i18n.applyLanguage(nextLang, true);
+        });
+    }
+
+    if (i18n) {
+        i18n.applyLanguage(i18n.getLang(), false);
+    }
 }
 
 if (document.readyState === 'loading') {

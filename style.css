@@ -14,6 +14,7 @@
     --accent-rgb: 0, 229, 255;
     --text-rgb: 241, 245, 249;
     --gradient-1: linear-gradient(135deg, #00e5ff 0%, #3b82f6 50%, #8b5cf6 100%);
+    --btn-gradient: linear-gradient(135deg, #0369a1 0%, #1d4ed8 50%, #6d28d9 100%);
     --gradient-card: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
     --shadow-glow: 0 0 25px rgba(0, 229, 255, 0.25);
     --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
@@ -33,6 +34,7 @@
     --main-hover: #059669;
     --accent-rgb: 16, 185, 129;
     --gradient-1: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
+    --btn-gradient: linear-gradient(135deg, #047857 0%, #059669 100%);
     --shadow-glow: 0 0 25px rgba(16, 185, 129, 0.28);
     --confetti-alt-color: #fef08a;
     --service-icon-filter: brightness(0) saturate(100%) invert(67%) sepia(45%) saturate(836%) hue-rotate(113deg) brightness(96%) contrast(90%);
@@ -50,6 +52,7 @@
     --main-hover: #d97706;
     --accent-rgb: 245, 158, 11;
     --gradient-1: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #ea580c 100%);
+    --btn-gradient: linear-gradient(135deg, #b45309 0%, #c2410c 100%);
     --shadow-glow: 0 0 25px rgba(245, 158, 11, 0.28);
     --confetti-alt-color: #38bdf8;
     --service-icon-filter: brightness(0) saturate(100%) invert(64%) sepia(85%) saturate(1450%) hue-rotate(359deg) brightness(101%) contrast(96%);
@@ -67,6 +70,7 @@
     --main-hover: #e11d48;
     --accent-rgb: 244, 63, 94;
     --gradient-1: linear-gradient(135deg, #fb7185 0%, #f43f5e 50%, #c026d3 100%);
+    --btn-gradient: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
     --shadow-glow: 0 0 25px rgba(244, 63, 94, 0.28);
     --confetti-alt-color: #fde047;
     --service-icon-filter: brightness(0) saturate(100%) invert(42%) sepia(84%) saturate(2891%) hue-rotate(328deg) brightness(99%) contrast(96%);
@@ -81,6 +85,10 @@
     --text-color: #0f172a;
     --text-muted: #475569;
     --text-rgb: 15, 23, 42;
+    --main-color: #0369a1;
+    --main-hover: #075985;
+    --accent-rgb: 3, 105, 161;
+    --gradient-1: linear-gradient(135deg, #0369a1 0%, #1d4ed8 50%, #6d28d9 100%);
     --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
     color-scheme: light;
 }
@@ -440,7 +448,7 @@ section {
 }
 
 .btn-primary {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.35);
 }
@@ -774,6 +782,50 @@ section {
     display: block;
     pointer-events: none;
 }
+
+.lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 3.6rem;
+    padding: 0 1.15rem;
+    border: 1px solid var(--card-border);
+    border-radius: 9999px;
+    background: var(--card-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.lang-toggle:hover {
+    border-color: var(--main-color);
+    color: var(--main-color);
+    box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.2);
+}
+
+.lang-toggle:focus-visible {
+    outline: 2px solid var(--main-color);
+    outline-offset: 2px;
+}
+
+.lang-svg-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    display: block;
+    color: var(--main-color);
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+:root[data-lang="id"] .lang-toggle {
+    border-color: color-mix(in srgb, var(--main-color) 48%, var(--card-border));
+}
+
 
 .theme-picker > i {
     font-size: 1.8rem;
@@ -1307,7 +1359,7 @@ section {
 
 .social-media a:hover {
     color: #ffffff;
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     border-color: transparent;
     transform: translateY(-4px);
     box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.4);
@@ -2167,7 +2219,7 @@ section {
 
 .btn-portfolio-view:hover,
 .portfolio-card:hover .btn-portfolio-view {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     border-color: transparent;
     transform: translateY(-2px);
@@ -2469,7 +2521,7 @@ body.lightbox-open {
 }
 
 .mode-switch-btn.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff !important;
     border-color: transparent;
     box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.4);
@@ -2713,7 +2765,7 @@ body.lightbox-open {
 }
 
 .lightbox-tab-btn.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.32);
 }
@@ -2797,7 +2849,7 @@ body.lightbox-open {
 .lightbox-field-phase-badge {
     padding: 0.4rem 1.15rem;
     border-radius: 999px;
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     font-size: 1.18rem;
     font-weight: 700;
@@ -2931,7 +2983,7 @@ body.lightbox-open {
 }
 
 .mode-pill.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff !important;
     border-color: transparent;
     box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.35);
@@ -2967,7 +3019,7 @@ body.lightbox-open {
 }
 
 .lightbox-verify-link {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     border-color: transparent;
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.32);
@@ -3040,7 +3092,7 @@ body.lightbox-open {
 }
 
 :root[data-scheme="light"] .mode-switch-btn.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff !important;
 }
 
@@ -3303,7 +3355,7 @@ body.lightbox-open .orbital-d-ring {
 
 .portfolio-filter-btn.active,
 .cert-filter-btn.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     border-color: transparent;
     color: #ffffff;
     box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.35);
@@ -3562,7 +3614,7 @@ body.lightbox-open .orbital-d-ring {
 
 .btn-certificate-view:hover,
 .certificate-card:hover .btn-certificate-view {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     border-color: transparent;
     box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.36);
@@ -3737,7 +3789,7 @@ body.lightbox-open .orbital-d-ring {
 
 .contact-detail-card .contact-mini-btn:hover,
 .contact-detail-card .contact-mini-btn:focus-visible {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     border-color: transparent;
     color: #ffffff;
     transform: translateY(-2px);
@@ -3771,7 +3823,7 @@ body.lightbox-open .orbital-d-ring {
 }
 
 .contact-social-links a:hover {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     border-color: transparent;
     transform: translateY(-3px);
@@ -4007,7 +4059,7 @@ body.lightbox-open .orbital-d-ring {
     flex: 0 0 auto;
     padding: 1.1rem 2.8rem;
     border-radius: 3rem;
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     cursor: pointer;
     font-size: 1.5rem;
@@ -4246,10 +4298,12 @@ body.lightbox-open .orbital-d-ring {
     .header-actions {
         gap: 0.75rem;
     }
+    .lang-toggle .lang-toggle-code,
     .perf-toggle .perf-toggle-text,
     .scheme-toggle span {
         display: none;
     }
+    .lang-toggle,
     .perf-toggle,
     .scheme-toggle {
         width: 3.6rem;
@@ -4491,6 +4545,7 @@ body.lightbox-open .orbital-d-ring {
         padding: 0.2rem;
     }
     .header-search-btn,
+    .lang-toggle,
     .theme-picker,
     .background-menu summary,
     .perf-toggle,
@@ -4500,7 +4555,8 @@ body.lightbox-open .orbital-d-ring {
         min-height: 3.2rem;
         padding: 0;
     }
-    .header-search-btn svg {
+    .header-search-btn svg,
+    .lang-svg-icon {
         width: 1.55rem;
         height: 1.55rem;
     }
@@ -5337,7 +5393,7 @@ body.lightbox-open .orbital-d-ring {
 }
 
 .search-scope-btn.active {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     border-color: transparent;
     color: #ffffff;
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28);
@@ -5449,7 +5505,7 @@ body.lightbox-open .orbital-d-ring {
 
 .site-search-item:hover .site-search-item-action,
 .site-search-item-action:hover {
-    background: var(--gradient-1);
+    background: var(--btn-gradient);
     color: #ffffff;
     border-color: transparent;
 }
@@ -5619,6 +5675,7 @@ body.lightbox-open .orbital-d-ring {
 
 @media (max-width: 360px) {
     .header-search-btn,
+    .lang-toggle,
     .theme-picker,
     .background-menu summary,
     .perf-toggle,
