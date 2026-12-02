@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap');
 
-/* ==========================================================================
-   CSS VARIABLES & THEMING
-   ========================================================================== */
+
 :root {
     --bg-color: #0b0f19;
     --second-bg-color: #121a2d;
@@ -100,7 +98,7 @@
     --glass-nav: rgba(255, 255, 255, 0.96);
 }
 
-/* Light mode: pure solid white background, completely hide video, black hole, meteors, and bg glow */
+
 :root[data-scheme="light"] body {
     background-color: var(--bg-color) !important;
 }
@@ -125,9 +123,7 @@
     opacity: 0 !important;
 }
 
-/* ==========================================================================
-   ASTRONOMICAL STAR-CHART BLUEPRINT / CONSTELLATIONS (LIGHT MODE)
-   ========================================================================== */
+
 #constellation-canvas {
     position: fixed;
     inset: 0;
@@ -154,7 +150,7 @@
     --card-border: color-mix(in srgb, var(--text-color) 13%, transparent);
 }
 
-/* Space effects always use a dark, high-contrast surface */
+
 :root[data-background-effect] {
     --bg-color: #050816;
     --second-bg-color: rgba(10, 16, 36, 0.82);
@@ -288,9 +284,7 @@
     forced-color-adjust: none;
 }
 
-/* ==========================================================================
-   BASE & RESET
-   ========================================================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -343,7 +337,7 @@ body {
     color: #ffffff;
 }
 
-/* Custom Scrollbar */
+
 ::-webkit-scrollbar {
     width: 10px;
 }
@@ -358,7 +352,7 @@ body {
     background: var(--main-color);
 }
 
-/* Ambient Background Blobs */
+
 .bg-glow {
     position: fixed;
     border-radius: 50%;
@@ -399,9 +393,7 @@ section {
     z-index: 1;
 }
 
-/* ==========================================================================
-   TYPOGRAPHY & SECTION HEADINGS
-   ========================================================================== */
+
 .section-tag {
     display: inline-block;
     font-size: 1.3rem;
@@ -438,9 +430,7 @@ section {
     background-clip: text;
 }
 
-/* ==========================================================================
-   BUTTONS
-   ========================================================================== */
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -484,9 +474,7 @@ section {
     box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.2);
 }
 
-/* ==========================================================================
-   HEADER & NAVIGATION
-   ========================================================================== */
+
 .header {
     position: fixed;
     top: 0;
@@ -616,16 +604,6 @@ section {
     font-style: normal;
 }
 
-/* ==========================================================================
-   ORBITAL RING SIGNATURE ON CAPITAL 'D'
-   ========================================================================== */
-.orbital-ring-defs {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
 
 .orbital-d {
     position: relative;
@@ -690,7 +668,6 @@ section {
     100% { transform: translate(calc(-50% + 0.388em), calc(-50% - 0.207em)); }
 }
 
-/* Dynamic Interactive Hover: subtle rotation and energetic pulse */
 *:hover > .orbital-d .orbital-d-ring,
 .orbital-d:hover .orbital-d-ring,
 .btn:hover .orbital-d .orbital-d-ring,
@@ -1182,9 +1159,7 @@ section {
     outline-offset: .3rem;
 }
 
-/* ==========================================================================
-   HERO / HOME SECTION
-   ========================================================================== */
+
 .home {
     display: flex;
     justify-content: space-between;
@@ -1277,7 +1252,6 @@ section {
     animation: meteorTwinkle 2s ease-in-out infinite;
 }
 
-/* Hide Wish button on light/white background and in Eco mode */
 :root[data-scheme="light"] .badge-meteor-trigger,
 :root[data-perf-mode="eco"] .badge-meteor-trigger {
     display: none !important;
@@ -1417,7 +1391,7 @@ section {
     font-weight: 500;
 }
 
-/* Hero Image Wrapper with Floating Badges */
+
 .home-img-wrapper {
     flex: 0 0 42rem;
     position: relative;
@@ -1448,15 +1422,17 @@ section {
     aspect-ratio: 3 / 4;
     height: auto;
     object-fit: cover;
-    object-position: center 14%;
+    object-position: center bottom;
     border-radius: 3.2rem;
     border: 2.5px solid rgba(var(--accent-rgb), 0.52);
     outline: 1px solid rgba(var(--accent-rgb), 0.22);
     outline-offset: 6px;
-    background: #0b1b36;
+    background: radial-gradient(circle at 50% 32%, rgba(var(--accent-rgb), 0.22) 0%, rgba(15, 23, 42, 0.52) 70%, rgba(8, 18, 34, 0.78) 100%);
+    backdrop-filter: blur(10px);
     display: block;
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48),
                 0 0 30px rgba(var(--accent-rgb), 0.24);
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42));
     --pointer-x: 0px;
     --pointer-y: 0px;
     animation: floatHero 5s ease-in-out infinite;
@@ -1523,9 +1499,7 @@ section {
     100% { transform: translateY(-1rem); }
 }
 
-/* ==========================================================================
-   ABOUT SECTION
-   ========================================================================== */
+
 .about {
     background: var(--second-bg-color);
     display: flex;
@@ -1565,13 +1539,16 @@ section {
     max-width: 31rem;
     aspect-ratio: 3 / 4;
     height: auto;
+    display: block;
+    margin: 0 auto;
     object-fit: cover;
-    object-position: center 10%;
+    object-position: center bottom;
     border-radius: 1.8rem;
-    border: 2px solid rgba(var(--accent-rgb), 0.36);
-    background: #f8fafc;
+    border: 1.5px solid rgba(var(--accent-rgb), 0.36);
+    background: radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb), 0.18) 0%, rgba(15, 23, 42, 0.42) 75%, rgba(8, 18, 34, 0.65) 100%);
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28),
                 0 0 18px rgba(var(--accent-rgb), 0.14);
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
     transition: transform 0.4s ease, box-shadow 0.4s ease;
 }
 
@@ -1677,9 +1654,7 @@ section {
     color: var(--text-muted);
 }
 
-/* ==========================================================================
-   SKILLS SECTION
-   ========================================================================== */
+
 .skills {
     background: var(--bg-color);
 }
@@ -1773,7 +1748,7 @@ section {
     transform: translateY(-2px);
 }
 
-/* PCB trace in the Robotics & IoT card: drawn once when it scrolls into view */
+
 .skill-category.has-pcb {
     padding-bottom: 5.4rem;
 }
@@ -1890,9 +1865,7 @@ section {
     }
 }
 
-/* ==========================================================================
-   SERVICES SECTION
-   ========================================================================== */
+
 .services {
     background: var(--second-bg-color);
 }
@@ -2055,9 +2028,7 @@ section {
     to { transform: rotate(360deg); }
 }
 
-/* ==========================================================================
-   PORTFOLIO SECTION
-   ========================================================================== */
+
 .portfolio {
     background: var(--bg-color);
 }
@@ -2168,7 +2139,7 @@ section {
     flex: 1;
 }
 
-/* Portfolio Card Zoom Indicator Overlay */
+
 .portfolio-zoom-hint {
     position: absolute;
     inset: 0;
@@ -2284,9 +2255,7 @@ section {
     outline-offset: 2px;
 }
 
-/* ==========================================================================
-   PORTFOLIO PROJECT LIGHTBOX MODAL (Tahap 2)
-   ========================================================================== */
+
 body.lightbox-open {
     overflow: hidden !important;
     touch-action: none;
@@ -2344,7 +2313,7 @@ body.lightbox-open {
     opacity: 1 !important;
 }
 
-/* Header */
+
 .lightbox-header {
     display: flex;
     align-items: center;
@@ -2416,7 +2385,7 @@ body.lightbox-open {
     transform: rotate(90deg);
 }
 
-/* Stage & Image */
+
 .lightbox-stage {
     position: relative;
     display: flex;
@@ -2432,12 +2401,11 @@ body.lightbox-open {
     transition: max-height 0.3s ease;
 }
 
-/* Expanded stage when user toggles fullscreen */
 .lightbox-shell.stage-expanded .lightbox-stage {
     max-height: 74vh;
 }
 
-/* Floating Zoom & Format Toolbar inside Stage */
+
 .lightbox-zoom-toolbar {
     position: absolute;
     top: 1.4rem;
@@ -2465,7 +2433,6 @@ body.lightbox-open {
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(var(--accent-rgb), 0.25);
 }
 
-/* Tight zoom controls group without excessive spacing */
 .zoom-controls-group {
     display: inline-flex;
     align-items: center;
@@ -2528,7 +2495,7 @@ body.lightbox-open {
     flex-shrink: 0;
 }
 
-/* Floating Toolbar Format Switcher (PNG / Asli vs SVG Animasi) */
+
 .toolbar-mode-switch {
     display: inline-flex;
     align-items: center;
@@ -2612,7 +2579,6 @@ body.lightbox-open {
     max-height: 70vh;
 }
 
-/* Cursor and interactive dragging states */
 .lightbox-stage.is-zoomed .lightbox-media-wrap,
 .lightbox-stage.is-zoomed .lightbox-image {
     cursor: grab;
@@ -2701,7 +2667,7 @@ body.lightbox-open {
     box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.5);
 }
 
-/* Info Panel */
+
 .lightbox-info {
     padding: 2.2rem 2.8rem 2.4rem;
     overflow-y: auto;
@@ -3092,7 +3058,7 @@ body.lightbox-open {
     display: none !important;
 }
 
-/* Light scheme styling */
+
 :root[data-scheme="light"] .lightbox-backdrop {
     background: rgba(240, 244, 248, 0.85);
 }
@@ -3196,9 +3162,7 @@ body.lightbox-open {
     border-color: var(--main-color);
 }
 
-/* ==================== Lightbox Active: Global Outside Web Pause Mode ====================
-   Pauses all outside background web animations and GPU/CPU operations when preview is active
-   to eliminate any lag. */
+
 body.lightbox-open {
     overflow: hidden !important;
 }
@@ -3226,7 +3190,7 @@ body.lightbox-open .orbital-d-ring {
     will-change: auto !important;
 }
 
-/* Responsive */
+
 @media (max-width: 768px) {
     .portfolio-lightbox {
         padding: 1rem;
@@ -3344,9 +3308,7 @@ body.lightbox-open .orbital-d-ring {
     }
 }
 
-/* ==========================================================================
-   CERTIFICATES & CREDENTIALS SECTION
-   ========================================================================== */
+
 .certificates {
     background: var(--second-bg-color);
 }
@@ -3707,9 +3669,7 @@ body.lightbox-open .orbital-d-ring {
     transform: translateY(-1px);
 }
 
-/* ==========================================================================
-   CONTACT SECTION
-   ========================================================================== */
+
 .contact {
     background: var(--bg-color);
 }
@@ -4023,9 +3983,7 @@ body.lightbox-open .orbital-d-ring {
     padding: 1.4rem;
 }
 
-/* ==========================================================================
-   FEEDBACK MODAL
-   ========================================================================== */
+
 .feedback-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -4149,9 +4107,7 @@ body.lightbox-open .orbital-d-ring {
     to { opacity: 0; transform: translate3d(var(--confetti-x), var(--confetti-y), 0) rotate(var(--confetti-rotation)) scale(0.65); }
 }
 
-/* ==========================================================================
-   FOOTER
-   ========================================================================== */
+
 .footer {
     background: var(--second-bg-color);
     padding: 4rem 9% 3rem;
@@ -4217,7 +4173,7 @@ body.lightbox-open .orbital-d-ring {
     margin-top: 0.4rem;
 }
 
-/* Footer Actions & Swarm Rebuild Trigger Button */
+
 .footer-actions {
     display: inline-flex;
     align-items: center;
@@ -4271,7 +4227,6 @@ body.lightbox-open .orbital-d-ring {
     transition: opacity 0.28s ease;
 }
 
-/* Hover & Active States */
 .footer-swarm-btn:hover {
     transform: translateY(-2px);
     border-color: rgba(var(--accent-rgb), 0.72);
@@ -4293,7 +4248,6 @@ body.lightbox-open .orbital-d-ring {
     transform: translateY(0) scale(0.97);
 }
 
-/* Active / Running State */
 .footer-swarm-btn.is-active {
     border-color: rgba(245, 158, 11, 0.85);
     background: color-mix(in srgb, var(--bg-color) 75%, rgba(245, 158, 11, 0.16));
@@ -4306,7 +4260,6 @@ body.lightbox-open .orbital-d-ring {
     opacity: 0.32;
 }
 
-/* Light Theme overrides */
 :root[data-scheme="light"] .footer-swarm-btn {
     background: rgba(255, 255, 255, 0.92);
     color: var(--main-hover);
@@ -4329,7 +4282,6 @@ body.lightbox-open .orbital-d-ring {
     box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
 }
 
-/* Reduced Motion & Eco Mode */
 @media (prefers-reduced-motion: reduce) {
     .footer-swarm-btn,
     .swarm-main-pointer {
@@ -4359,10 +4311,8 @@ body.lightbox-open .orbital-d-ring {
     color: #ffffff;
 }
 
-/* ==========================================================================
-   RESPONSIVE DESIGN BREAKPOINTS
-   ========================================================================== */
-/* Header compact mode for 1201px–1280px viewports (and snapped/split-screen windows) */
+
+
 @media (max-width: 1280px) {
     .header-actions {
         gap: 0.75rem;
@@ -4460,10 +4410,10 @@ body.lightbox-open .orbital-d-ring {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.4rem;
-        transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), 
-                    opacity 0.3s ease, 
-                    padding 0.35s ease, 
-                    visibility 0.3s ease, 
+        transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.3s ease,
+                    padding 0.35s ease,
+                    visibility 0.3s ease,
                     border-color 0.3s ease;
     }
     .navbar.active {
@@ -4733,9 +4683,7 @@ body.lightbox-open .orbital-d-ring {
     }
 }
 
-/* ==========================================================================
-   METEOR COLLISION IMPACT & COSMIC EVENT HUD
-   ========================================================================== */
+
 @keyframes meteorImpactShake {
     0% {
         transform: scale(1);
@@ -4762,7 +4710,7 @@ body.lightbox-open .orbital-d-ring {
     position: relative;
 }
 
-/* Fiery Burning Heat Shimmer on Hit Elements (Organic - Zero Boxes / Zero Borders) */
+
 @keyframes fireHeatShimmer {
     0% {
         filter: brightness(1.2) drop-shadow(0 0 14px rgba(255, 95, 0, 0.6));
@@ -4786,15 +4734,13 @@ body.lightbox-open .orbital-d-ring {
 
 .meteor-burning,
 .meteor-burning *:not(img):not(i):not(svg) {
-    text-shadow: 
+    text-shadow:
         0 0 8px rgba(255, 120, 0, 0.85),
         0 0 18px rgba(255, 60, 0, 0.65),
         0 0 28px rgba(255, 190, 0, 0.4) !important;
 }
 
-/* ==========================================================================
-   LIGHT MODE ADAPTATIONS (METEOR COLLISION, BURNING & TOAST)
-   ========================================================================== */
+
 :root[data-scheme="light"] .meteor-impacted {
     animation: meteorImpactShakeLight 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
@@ -4873,7 +4819,7 @@ body.lightbox-open .orbital-d-ring {
     background: rgba(0, 0, 0, 0.05);
 }
 
-/* Cosmic Event HUD Toast */
+
 .meteor-event-toast {
     position: fixed;
     bottom: 2.8rem;
@@ -5024,9 +4970,7 @@ body.lightbox-open .orbital-d-ring {
     }
 }
 
-/* ==========================================================================
-   MOBILE PERFORMANCE OPTIMIZATIONS (METEOR SHOWER, VIDEO & COLLISION)
-   ========================================================================== */
+
 @media (max-width: 768px) {
     #background-video {
         filter: none !important;
@@ -5078,9 +5022,7 @@ body.lightbox-open .orbital-d-ring {
     }
 }
 
-/* ==========================================================================
-   PERFORMANCE & LOW-SPEC / ECO MODE OPTIMIZATIONS (GPU & RENDERING ACCELERATION)
-   ========================================================================== */
+
 .portfolio-card,
 .certificate-card,
 .services-box,
@@ -5096,7 +5038,6 @@ body.lightbox-open .orbital-d-ring {
     contain-intrinsic-size: auto 650px;
 }
 
-/* Eco / Low-Spec Hardware Mode (Active on low-spec devices or via toggle) */
 :root[data-perf-mode="eco"] .portfolio-card,
 :root[data-perf-mode="eco"] .certificate-card,
 :root[data-perf-mode="eco"] .portfolio-filter-btn,
@@ -5168,7 +5109,7 @@ body.lightbox-open .orbital-d-ring {
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Eco Mode: Block Meteor Trails Toggle in Background Menu */
+
 :root[data-perf-mode="eco"] #meteor-shower-toggle {
     opacity: 0.55 !important;
     cursor: not-allowed !important;
@@ -5207,7 +5148,7 @@ body.lightbox-open .orbital-d-ring {
     line-height: 1.2;
 }
 
-/* Tactile shake animation for blocked action */
+
 @keyframes shakeBlocked {
     0%, 100% { transform: translateX(0); }
     20%, 60% { transform: translateX(-4px); }
@@ -5229,7 +5170,7 @@ body.lightbox-open .orbital-d-ring {
     50% { opacity: 0.65; }
 }
 
-/* Performance Mode Toggle Button */
+
 .perf-toggle {
     display: inline-flex;
     align-items: center;
@@ -5331,6 +5272,7 @@ body.lightbox-open .orbital-d-ring {
     box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.18),
                 0 2px 6px rgba(15, 23, 42, 0.06);
 }
+
 
 @keyframes searchPanelIn {
     from {
@@ -5703,14 +5645,18 @@ body.lightbox-open .orbital-d-ring {
 :root[data-scheme="light"] .home-img img {
     border-color: color-mix(in srgb, var(--main-color) 55%, transparent);
     outline-color: color-mix(in srgb, var(--main-color) 25%, transparent);
+    background: radial-gradient(circle at 50% 32%, rgba(var(--accent-rgb), 0.16) 0%, rgba(226, 232, 240, 0.78) 72%, rgba(248, 250, 252, 0.92) 100%);
     box-shadow: 0 20px 42px rgba(15, 23, 42, 0.16),
                 0 0 24px rgba(var(--accent-rgb), 0.18);
+    filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.16));
 }
 
 :root[data-scheme="light"] .about-img-card img {
     border-color: color-mix(in srgb, var(--main-color) 42%, rgba(15, 23, 42, 0.14));
+    background: radial-gradient(circle at 50% 35%, rgba(var(--accent-rgb), 0.14) 0%, rgba(226, 232, 240, 0.72) 76%, rgba(248, 250, 252, 0.90) 100%);
     box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12),
                 0 0 16px rgba(var(--accent-rgb), 0.12);
+    filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.14));
 }
 
 @keyframes searchTargetPulse {
@@ -5776,7 +5722,7 @@ body.lightbox-open .orbital-d-ring {
     }
 }
 
-/* Reduced motion preference */
+
 @media (prefers-reduced-motion: reduce) {
     *,
     .bg-glow-1,
