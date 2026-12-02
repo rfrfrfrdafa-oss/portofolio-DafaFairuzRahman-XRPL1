@@ -1,4 +1,63 @@
+// Early global availability for portfolio lightbox API
+window.openPortfolioLightbox = window.openPortfolioLightbox || function(idx, triggerEl) {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.open === 'function') {
+        window.__portfolioLightboxEngine.open(idx, triggerEl);
+    } else {
+        window.__portfolioPendingOpen = { idx: Number(idx), triggerEl: triggerEl || null };
+    }
+};
+window.openPortfolio = window.openPortfolioLightbox;
+window.openCertificateLightbox = window.openCertificateLightbox || function(idx, triggerEl) {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.openCertificate === 'function') {
+        window.__portfolioLightboxEngine.openCertificate(idx, triggerEl);
+    } else {
+        window.__portfolioPendingOpen = { idx: Number(idx), triggerEl: triggerEl || null, gallery: 'certificate' };
+    }
+};
+window.closePortfolioLightbox = window.closePortfolioLightbox || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.close === 'function') {
+        window.__portfolioLightboxEngine.close();
+    }
+};
+window.setLightboxMode = window.setLightboxMode || function(mode) {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.setMode === 'function') {
+        window.__portfolioLightboxEngine.setMode(mode);
+    } else {
+        window.__portfolioPendingMode = mode;
+    }
+};
+window.lightboxNext = window.lightboxNext || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.next === 'function') {
+        window.__portfolioLightboxEngine.next();
+    }
+};
+window.lightboxPrev = window.lightboxPrev || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.prev === 'function') {
+        window.__portfolioLightboxEngine.prev();
+    }
+};
+window.lightboxZoomIn = window.lightboxZoomIn || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.zoomIn === 'function') {
+        window.__portfolioLightboxEngine.zoomIn();
+    }
+};
+window.lightboxZoomOut = window.lightboxZoomOut || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.zoomOut === 'function') {
+        window.__portfolioLightboxEngine.zoomOut();
+    }
+};
+window.lightboxZoomReset = window.lightboxZoomReset || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.zoomReset === 'function') {
+        window.__portfolioLightboxEngine.zoomReset();
+    }
+};
+window.lightboxToggleFullscreen = window.lightboxToggleFullscreen || function() {
+    if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.toggleFullscreen === 'function') {
+        window.__portfolioLightboxEngine.toggleFullscreen();
+    }
+};
 
+/*==================== Toggle Icon Navbar ====================*/
 const getI18n = () => (typeof window !== 'undefined' && window.PORTFOLIO_I18N ? window.PORTFOLIO_I18N : null);
 const i18nText = (key, fallback, ...args) => {
     const i18n = getI18n();
@@ -31,7 +90,7 @@ if (menuIcon) {
     menuIcon.onclick = () => setMobileMenuOpen(!navbar.classList.contains('active'));
 }
 
-
+// Close mobile menu if background customize menu opens
 const bgMenu = document.getElementById('background-menu');
 if (bgMenu) {
     bgMenu.addEventListener('toggle', () => {
@@ -41,21 +100,21 @@ if (bgMenu) {
     });
 }
 
-
+// Close mobile menu when clicking outside header/navbar
 document.addEventListener('click', (e) => {
     if (navbar && navbar.classList.contains('active') && !navbar.contains(e.target) && !menuIcon.contains(e.target)) {
         setMobileMenuOpen(false);
     }
 });
 
-
+// Reset mobile menu if resizing back to desktop (> 991px)
 window.addEventListener('resize', () => {
     if (window.innerWidth > 991 && navbar && navbar.classList.contains('active')) {
         setMobileMenuOpen(false);
     }
 }, { passive: true });
 
-
+/*==================== Smooth Scroll for Nav Links ====================*/
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
         const href = this.getAttribute('href');
@@ -79,7 +138,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-
+/*==================== Parallax Effect on Hero Image ====================*/
 const homeImg = document.querySelector('.home-img img');
 if (homeImg) {
     window.addEventListener('mousemove', (e) => {
@@ -91,7 +150,7 @@ if (homeImg) {
     });
 }
 
-
+/*==================== Color Theme Picker ====================*/
 const themeSelect = document.getElementById('theme-select');
 const availableThemes = new Set(Array.from(themeSelect.options, option => option.value));
 const themeStorageKey = 'portfolio-theme';
@@ -118,7 +177,7 @@ if (themeSelect) {
     });
 }
 
-
+/*==================== Light and Dark Appearance Toggle & Background System ====================*/
 const schemeToggle = document.getElementById('scheme-toggle');
 const schemeStorageKey = 'portfolio-scheme';
 const nightModeRecommendation = document.getElementById('night-mode-recommendation');
@@ -215,7 +274,7 @@ const applyScheme = (scheme, persist = false, resetCustomBackground = false) => 
     root.dataset.scheme = isLight ? 'light' : 'dark';
     syncSchemeToggleUi(isLight);
 
-
+    // Automatically stop video and disable meteor trails on white/light background
     if (isLight) {
         stopBackgroundEffect(persist);
         if (meteorShower) {
@@ -266,7 +325,7 @@ if (useDarkModeButton) {
     });
 }
 
-
+/*==================== Hardware Detection & Performance Mode System ====================*/
 const perfToggle = document.getElementById('perf-toggle');
 const perfStorageKey = 'portfolio-perf-mode';
 
@@ -338,7 +397,7 @@ const showEcoMeteorNotice = () => {
 };
 window.showEcoMeteorNotice = showEcoMeteorNotice;
 
-
+// Dynamic portfolio image manager based on efficiency/eco mode
 const updatePortfolioCardsImageSource = (isEco) => {
     const cards = document.querySelectorAll('.portfolio-card');
     cards.forEach(card => {
@@ -371,6 +430,7 @@ const syncPerfToggleUi = (mode = document.documentElement.dataset.perfMode || 'h
         }
     }
 
+    // Update Meteor Shower toggle button state and title in background menu
     if (meteorShowerToggle) {
         if (isEco) {
             meteorShowerToggle.setAttribute('aria-disabled', 'true');
@@ -383,6 +443,7 @@ const syncPerfToggleUi = (mode = document.documentElement.dataset.perfMode || 'h
         }
     }
 
+    // Update Hero Wish button accessibility and title
     const heroMeteorBadge = document.getElementById('hero-meteor-btn');
     if (heroMeteorBadge) {
         const badgeTitle = i18nText('heroBadgeTitle', 'Software Engineering • SMK Krian 1');
@@ -403,14 +464,18 @@ const applyPerfMode = (mode, persist = false) => {
     document.documentElement.dataset.perfMode = mode;
     syncPerfToggleUi(mode);
 
-
+    // Update outer portfolio card images dynamically:
+    // khusus image10 dan images7 ketika normal memanggil versi originalnya lalu ketika efisiensi mode memanggil versi pressnya
     updatePortfolioCardsImageSource(isEco);
 
+    // If lightbox is currently open, dynamically refresh preview media to match mode
     if (window.__portfolioLightboxEngine && typeof window.__portfolioLightboxEngine.refreshMedia === 'function') {
         window.__portfolioLightboxEngine.refreshMedia();
     }
 
+    // Canvas & Video animation throttling for genuine power and GPU saving
     if (isEco) {
+        // 1. Pause Meteor Shower canvas loop & cosmic event timer
         if (typeof meteorShower !== 'undefined' && meteorShower && typeof meteorShower.pause === 'function') {
             meteorShower.pause();
             if (meteorShower.cosmicEventTimeout) {
@@ -421,13 +486,16 @@ const applyPerfMode = (mode, persist = false) => {
                 meteorShower.hideCosmicEventNotification();
             }
         }
+        // 2. Stop Constellation Star Chart canvas loop
         if (typeof constellationChart !== 'undefined' && constellationChart && typeof constellationChart.stop === 'function') {
             constellationChart.stop();
         }
+        // 3. Pause 1080p background video decoding
         if (typeof backgroundVideo !== 'undefined' && backgroundVideo && !backgroundVideo.paused && !backgroundVideo.hidden) {
             try { backgroundVideo.pause(); } catch (e) {}
         }
     } else {
+        // High Mode: resume animations if not inside an open lightbox
         const isLightboxOpen = document.body.classList.contains('lightbox-open') || document.documentElement.dataset.lightboxActive === 'true';
         if (!isLightboxOpen) {
             if (typeof meteorShower !== 'undefined' && meteorShower && typeof meteorShower.start === 'function' && meteorShower.active) {
@@ -481,7 +549,7 @@ if (perfToggle) {
     perfToggle.addEventListener('click', () => {
         const currentMode = document.documentElement.dataset.perfMode || 'high';
         const nextMode = currentMode === 'eco' ? 'high' : 'eco';
-        isEcoAutoDetected = false;
+        isEcoAutoDetected = false; // User explicitly selected their preference
         if (typeof window !== 'undefined') window.__isEcoAutoDetected = false;
         applyPerfMode(nextMode, true);
     });
@@ -518,7 +586,7 @@ const applyBackground = (color, persist = false, adjustScheme = true) => {
 
     const isLight = backgroundLuminance(color) > .42;
 
-
+    // Automatically stop video and disable meteor trails on white/light background
     if (isLight) {
         stopBackgroundEffect(persist);
         if (meteorShower) {
@@ -666,7 +734,7 @@ if (videoBackgroundButton) {
     }
 }
 
-
+/*==================== Space Meteor Shower (Custom Interactive Animation) ====================*/
 class MeteorShower {
     constructor(canvas) {
         if (!canvas) return;
@@ -764,7 +832,7 @@ class MeteorShower {
             }
         });
 
-
+        // Rare initial delay for cosmic meteor events (2.5 - 4.5 minutes)
         if (this.active) {
             this.scheduleNextCosmicEvent(150000 + Math.random() * 120000);
         }
@@ -879,12 +947,12 @@ class MeteorShower {
 
         const isBolide = !!options.isBolide;
         const angle = options.angle ?? (Math.PI / 180 * (35 + Math.random() * 18));
-        const defaultSpeed = isBolide
-            ? (this.isMobile ? 1100 : 1350)
+        const defaultSpeed = isBolide 
+            ? (this.isMobile ? 1100 : 1350) 
             : (this.isMobile ? 800 + Math.random() * 450 : 950 + Math.random() * 650);
         const speed = options.speed ?? defaultSpeed;
-        const defaultLength = isBolide
-            ? (this.isMobile ? 220 : 290)
+        const defaultLength = isBolide 
+            ? (this.isMobile ? 220 : 290) 
             : (this.isMobile ? 100 + Math.random() * 90 : 130 + Math.random() * 140);
         const length = options.length ?? defaultLength;
         const thickness = options.thickness ?? (isBolide ? (this.isMobile ? 3.6 : 4.5) : (this.isMobile ? 1.4 : 1.6) + Math.random() * 1.1);
@@ -975,6 +1043,7 @@ class MeteorShower {
         const isBolide = !!meteor?.isBolide;
         const accent = this.getThemeAccent();
 
+        // 1. Expanding Shockwave Ring
         const maxShockwaves = this.isMobile ? 2 : 5;
         if (this.shockwaves.length < maxShockwaves) {
             this.shockwaves.push({
@@ -990,6 +1059,7 @@ class MeteorShower {
             });
         }
 
+        // 2. Central Plasma Flash
         const maxFlashes = this.isMobile ? 2 : 4;
         if (this.flashes.length < maxFlashes) {
             this.flashes.push({
@@ -1002,7 +1072,8 @@ class MeteorShower {
             });
         }
 
-        const sparkCount = this.isMobile
+        // 3. Stardust Sparks Burst
+        const sparkCount = this.isMobile 
             ? (isBolide ? 12 : (targetBox ? 7 : 4))
             : (isBolide ? 38 : (targetBox ? 26 : 14));
         const maxSpeed = this.isMobile ? (isBolide ? 170 : 130) : (isBolide ? 260 : 190);
@@ -1023,14 +1094,17 @@ class MeteorShower {
             });
         }
 
+        // 4. Trigger UI Element Impact Shake & Fiery Burning Effect
         if (targetBox) {
             targetBox.classList.remove('meteor-impacted');
             requestAnimationFrame(() => {
                 targetBox.classList.add('meteor-impacted');
             });
 
+            // Apply fiery burning aura
             targetBox.classList.add('meteor-burning');
 
+            // Spawn floating fire embers rising from the hit element
             const emberCount = this.isMobile ? (isBolide ? 8 : 4) : (isBolide ? 35 : 22);
             this.spawnBurningEmbers(x, y, targetBox, emberCount);
 
@@ -1038,6 +1112,7 @@ class MeteorShower {
                 targetBox.classList.remove('meteor-impacted');
             }, 500);
 
+            // Secondary crackling puff of embers (desktop only)
             if (!this.isMobile) {
                 setTimeout(() => {
                     if (this.active) {
@@ -1046,6 +1121,7 @@ class MeteorShower {
                 }, 800);
             }
 
+            // Extinguish burning effect after 2.0s on mobile, 2.4s on desktop
             setTimeout(() => {
                 targetBox.classList.remove('meteor-burning');
             }, this.isMobile ? 2000 : 2400);
@@ -1084,7 +1160,7 @@ class MeteorShower {
         }
     }
 
-
+    /*==================== Random Cosmic Events ====================*/
     scheduleNextCosmicEvent(customDelay = null) {
         if (this.cosmicEventTimeout) {
             clearTimeout(this.cosmicEventTimeout);
@@ -1093,6 +1169,7 @@ class MeteorShower {
         if (document.documentElement.dataset.perfMode === 'eco') {
             return;
         }
+        // Truly rare event timing: repeats every 4 to 8 minutes
         const delay = customDelay !== null ? customDelay : 240000 + Math.random() * 240000;
         this.cosmicEventTimeout = setTimeout(() => {
             if (document.documentElement.dataset.perfMode === 'eco') return;
@@ -1215,6 +1292,7 @@ class MeteorShower {
 
         const accent = this.getThemeAccent();
 
+        // 1. Update Meteors & Collision Detection
         for (let i = this.meteors.length - 1; i >= 0; i--) {
             const m = this.meteors[i];
             m.age += dt;
@@ -1243,7 +1321,7 @@ class MeteorShower {
                 }
             }
 
-
+            // Real-time Collision Detection with UI text / cards / buttons / boxes
             m.colTimer = (m.colTimer || 0) + dt;
             const colInterval = this.isMobile ? 0.08 : 0.035;
             const canCheckCollision = m.canCollide && m.colTimer >= colInterval && (!this.isMobile || i < 2);
@@ -1294,6 +1372,7 @@ class MeteorShower {
             }
         }
 
+        // 2. Update Sparks
         for (let j = this.sparks.length - 1; j >= 0; j--) {
             const s = this.sparks[j];
             s.x += s.vx * dt;
@@ -1307,6 +1386,7 @@ class MeteorShower {
             }
         }
 
+        // 3. Update Shockwaves
         for (let k = this.shockwaves.length - 1; k >= 0; k--) {
             const sw = this.shockwaves[k];
             sw.radius += sw.speed * dt;
@@ -1316,6 +1396,7 @@ class MeteorShower {
             }
         }
 
+        // 4. Update Flashes
         for (let f = this.flashes.length - 1; f >= 0; f--) {
             const fl = this.flashes[f];
             fl.alpha -= fl.decay * dt;
@@ -1324,6 +1405,7 @@ class MeteorShower {
             }
         }
 
+        // 5. Update Burning Fire Embers
         for (let e = this.embers.length - 1; e >= 0; e--) {
             const ember = this.embers[e];
             ember.age += dt;
@@ -1363,6 +1445,7 @@ class MeteorShower {
         const accent = this.getThemeAccent();
         const isLight = document.documentElement.dataset.scheme === 'light' && !document.documentElement.dataset.backgroundEffect;
 
+        // 1. Draw Sparks
         for (let i = 0; i < this.sparks.length; i++) {
             const s = this.sparks[i];
             let [r, g, b] = s.color;
@@ -1375,6 +1458,7 @@ class MeteorShower {
             this.ctx.fill();
         }
 
+        // 2. Draw Shockwaves
         for (let i = 0; i < this.shockwaves.length; i++) {
             const sw = this.shockwaves[i];
             const [r, g, b] = sw.color;
@@ -1387,6 +1471,7 @@ class MeteorShower {
             this.ctx.stroke();
         }
 
+        // 3. Draw Flashes
         for (let i = 0; i < this.flashes.length; i++) {
             const fl = this.flashes[i];
             const flashGrad = this.ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.radius);
@@ -1405,6 +1490,7 @@ class MeteorShower {
             this.ctx.fill();
         }
 
+        // 3.5. Draw Burning Fire Embers
         for (let i = 0; i < this.embers.length; i++) {
             const ember = this.embers[i];
             const [r, g, b] = ember.color;
@@ -1422,6 +1508,7 @@ class MeteorShower {
             }
         }
 
+        // 4. Draw Meteors
         for (let i = 0; i < this.meteors.length; i++) {
             const m = this.meteors[i];
             const progress = m.age / m.maxLife;
@@ -1500,7 +1587,7 @@ if (meteorShowerToggle && meteorShower) {
 
 if (heroMeteorBtn && meteorShower) {
     let wishClickCount = 0;
-    let requiredWishClicks = Math.floor(Math.random() * 4) + 4;
+    let requiredWishClicks = Math.floor(Math.random() * 4) + 4; // 4 to 7 clicks required randomly
     let lastWishClickTime = 0;
     let wishResetTimer = 0;
 
@@ -1510,20 +1597,23 @@ if (heroMeteorBtn && meteorShower) {
             meteorShower.setActive(true, true);
         }
         const now = Date.now();
-        if (now - lastWishClickTime < 280) return;
+        if (now - lastWishClickTime < 280) return; // Prevent spam-clicking within 280ms
         lastWishClickTime = now;
 
+        // Reset click progress if idle for more than 14 seconds
         clearTimeout(wishResetTimer);
         wishResetTimer = setTimeout(() => {
             wishClickCount = 0;
             requiredWishClicks = Math.floor(Math.random() * 4) + 4;
         }, 14000);
 
+        // Visual feedback on the wish button badge
         heroMeteorBtn.classList.remove('wish-pulsing');
         void heroMeteorBtn.offsetWidth;
         heroMeteorBtn.classList.add('wish-pulsing');
         setTimeout(() => heroMeteorBtn.classList.remove('wish-pulsing'), 400);
 
+        // Every click shoots a single graceful wishing meteor across the dark sky
         meteorShower.spawnMeteor({
             x: Math.random() * (window.innerWidth * 0.7),
             y: -20 - Math.random() * 30,
@@ -1534,14 +1624,15 @@ if (heroMeteorBtn && meteorShower) {
 
         wishClickCount++;
 
-
+        // Random chance once the minimum required clicks are satisfied
         const hasReachedClicks = wishClickCount >= requiredWishClicks;
         const cosmicLuck = Math.random() < 0.55;
 
         if (hasReachedClicks && (cosmicLuck || wishClickCount >= requiredWishClicks + 3)) {
+            // A rare astronomical alignment! Cosmic event triggered!
             meteorShower.triggerRandomCosmicEvent();
             wishClickCount = 0;
-            requiredWishClicks = Math.floor(Math.random() * 5) + 5;
+            requiredWishClicks = Math.floor(Math.random() * 5) + 5; // next time 5 to 9 clicks
             clearTimeout(wishResetTimer);
         }
     };
@@ -1565,7 +1656,7 @@ if (toastCloseBtn && meteorShower) {
     });
 }
 
-
+/*==================== Services Rainbow Icon Toggle ====================*/
 const servicesRainbowToggle = document.getElementById('services-rainbow');
 const servicesRainbowStorageKey = 'services-rainbow-icons';
 
@@ -1593,7 +1684,7 @@ if (servicesRainbowToggle) {
     });
 }
 
-
+/*==================== Scroll Sections Active Link ====================*/
 let sections = document.querySelectorAll('section');
 let navLinks = document.querySelectorAll('header nav a');
 
@@ -1613,16 +1704,17 @@ window.onscroll = () => {
         };
     });
 
-
+    /*==================== Sticky Navbar ====================*/
     let header = document.querySelector('header');
     if (header) header.classList.toggle('sticky', window.scrollY > 100);
 
+    /*==================== Remove Toggle Icon and Navbar when click navbar link (scroll) ====================*/
     if (navbar && navbar.classList.contains('active')) setMobileMenuOpen(false);
 };
 
-
-
-try { if (typeof ScrollReveal !== 'undefined') ScrollReveal({
+/*==================== Scroll Reveal ====================*/
+// Protected ScrollReveal
+try { if (typeof ScrollReveal !== 'undefined') ScrollReveal({ 
     distance: '60px',
     duration: 1800,
     delay: 150,
@@ -1634,7 +1726,7 @@ ScrollReveal().reveal('.home-img-wrapper, .hero-stats, .skills-container, .servi
 ScrollReveal().reveal('.about-img-wrapper', { origin: 'left' });
 ScrollReveal().reveal('.about-content', { origin: 'right' }); } } catch (e) {}
 
-
+/*==================== Typed JS ====================*/
 try { if (typeof Typed !== 'undefined' && document.querySelector('.multiple-text')) { window.typedInstance = new Typed('.multiple-text', {
     strings: i18nText('typedStrings', ['Web & UI Developer', 'IoT & Prototyping Builder', 'Applied AI Explorer', 'Software Engineering Student']),
     typeSpeed: 65,
@@ -1644,7 +1736,7 @@ try { if (typeof Typed !== 'undefined' && document.querySelector('.multiple-text
     contentType: 'null'
 }); } else { window.typedInstance = null; } } catch (e) { window.typedInstance = null; }
 
-
+/*==================== Read More / Read Less (About Me) ====================*/
 const readMoreBtn = document.getElementById('read-more-btn');
 const moreText = document.querySelector('.more-text');
 
@@ -1663,7 +1755,7 @@ if (readMoreBtn && moreText) {
     });
 }
 
-
+/*==================== Feedback Confirmation Popup ====================*/
 const contactForm = document.getElementById('contact-form');
 
 if (contactForm) {
@@ -1863,7 +1955,7 @@ if (contactForm) {
     });
 }
 
-
+/*==================== Contact Email Copy Action ====================*/
 const copyEmailBtn = document.getElementById('copy-email-btn');
 
 if (copyEmailBtn) {
@@ -1921,7 +2013,7 @@ if (copyEmailBtn) {
     });
 }
 
-
+/*==================== Astronomical Star-Chart Blueprint / Constellations (Light Mode) ====================*/
 class ConstellationStarChart {
     constructor(canvas) {
         if (!canvas) return;
@@ -2097,6 +2189,7 @@ class ConstellationStarChart {
         const pointerDist = 155;
         const pointerDistSq = pointerDist * pointerDist;
 
+        // 1. Celestial Constellation Links (Batched into unified stroke paths)
         const regularLines = [];
         const anchorLines = [];
 
@@ -2118,6 +2211,7 @@ class ConstellationStarChart {
             }
         }
 
+        // Draw regular celestial links in 1 GPU stroke call
         if (regularLines.length > 0) {
             this.ctx.beginPath();
             this.ctx.lineWidth = 0.85;
@@ -2129,6 +2223,7 @@ class ConstellationStarChart {
             this.ctx.stroke();
         }
 
+        // Draw anchor links in 1 GPU stroke call
         if (anchorLines.length > 0) {
             this.ctx.beginPath();
             this.ctx.lineWidth = 1.0;
@@ -2140,6 +2235,7 @@ class ConstellationStarChart {
             this.ctx.stroke();
         }
 
+        // 2. Interactive Cursor Constellation Lines & Telescope Focal Reticle
         if (this.pointer.active && this.pointer.x >= 0 && this.pointer.y >= 0) {
             this.ctx.beginPath();
             this.ctx.lineWidth = 1.0;
@@ -2157,6 +2253,7 @@ class ConstellationStarChart {
             }
             this.ctx.stroke();
 
+            // Telescope reticle ring on cursor
             const curRadius = 16;
             this.ctx.beginPath();
             this.ctx.strokeStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.42)`;
@@ -2164,6 +2261,7 @@ class ConstellationStarChart {
             this.ctx.arc(this.pointer.x, this.pointer.y, curRadius, 0, Math.PI * 2);
             this.ctx.stroke();
 
+            // Reticle crosshair ticks
             const tickLen = 5;
             this.ctx.beginPath();
             this.ctx.moveTo(this.pointer.x, this.pointer.y - curRadius - tickLen);
@@ -2176,12 +2274,14 @@ class ConstellationStarChart {
             this.ctx.lineTo(this.pointer.x + curRadius + tickLen, this.pointer.y);
             this.ctx.stroke();
 
+            // Cursor focal pin
             this.ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, 0.75)`;
             this.ctx.beginPath();
             this.ctx.arc(this.pointer.x, this.pointer.y, 2.2, 0, Math.PI * 2);
             this.ctx.fill();
         }
 
+        // 3. Draw Regular Stars in 1 Batched fill call
         this.ctx.beginPath();
         this.ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
         for (let i = 0; i < this.stars.length; i++) {
@@ -2193,6 +2293,7 @@ class ConstellationStarChart {
         }
         this.ctx.fill();
 
+        // 4. Draw Major Anchor Stars with Specialized Observatory Reticles
         for (let i = 0; i < this.stars.length; i++) {
             const s = this.stars[i];
             if (!s.isAnchor) continue;
@@ -2201,12 +2302,14 @@ class ConstellationStarChart {
             const currentAlpha = Math.min(1, Math.max(0.1, s.baseAlpha * twinkle));
             const reticleRad = s.reticleRadius + 0.5 * Math.sin(t * 1.5 + s.twinklePhase);
 
+            // Observatory coordinate circle
             this.ctx.strokeStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, ${currentAlpha * 0.52})`;
             this.ctx.lineWidth = 0.95;
             this.ctx.beginPath();
             this.ctx.arc(s.x, s.y, reticleRad, 0, Math.PI * 2);
             this.ctx.stroke();
 
+            // Crosshair ticks (+)
             const tick = 3.6;
             this.ctx.beginPath();
             this.ctx.moveTo(s.x, s.y - reticleRad - tick);
@@ -2219,11 +2322,13 @@ class ConstellationStarChart {
             this.ctx.lineTo(s.x + reticleRad + tick, s.y);
             this.ctx.stroke();
 
+            // Star core accent glow
             this.ctx.fillStyle = `rgba(${accent[0]}, ${accent[1]}, ${accent[2]}, ${currentAlpha * 0.88})`;
             this.ctx.beginPath();
             this.ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
             this.ctx.fill();
 
+            // Deep star core pin
             this.ctx.fillStyle = `rgba(15, 23, 42, ${currentAlpha * 0.95})`;
             this.ctx.beginPath();
             this.ctx.arc(s.x, s.y, s.radius * 0.5, 0, Math.PI * 2);
@@ -2237,7 +2342,7 @@ if (constellationChart && document.documentElement.dataset.scheme === 'light' &&
     constellationChart.start();
 }
 
-
+/*==================== PCB Trace Reveal (Robotics & IoT card) ====================*/
 const pcbTrace = document.querySelector('.pcb-trace');
 
 if (pcbTrace) {
@@ -2259,6 +2364,7 @@ if (pcbTrace) {
 }
 
 
+/*==================== Portfolio Project Lightbox Modal (Tahap 2) ====================*/
 const LIGHTBOX_FIELD_GUIDES = {
     'web-ui': {
         name: 'Web Development & Interactive UI',
@@ -2591,7 +2697,7 @@ function initPortfolioLightbox() {
     let currentIndex = 0;
     let lastActiveElement = null;
 
-
+    // Zoom & Pan Engine state
     let zoomScale = 1.0;
     let panX = 0;
     let panY = 0;
@@ -2605,6 +2711,7 @@ function initPortfolioLightbox() {
     let dragPanStartX = 0;
     let dragPanStartY = 0;
 
+    // Collect project data from DOM
     const projects = cards.map((card, idx) => {
         const catBadge = card.querySelector('.portfolio-category-badge');
         const h4 = card.querySelector('.portfolio-body h3, .portfolio-body h4');
@@ -2646,6 +2753,7 @@ function initPortfolioLightbox() {
         };
     });
 
+    // Collect verified certificate data from DOM
     const certificates = certCards.map((card, idx) => {
         const catBadge = card.querySelector('.certificate-category-badge');
         const h4 = card.querySelector('.certificate-body h3, .certificate-body h4');
@@ -2722,6 +2830,7 @@ function initPortfolioLightbox() {
         } else {
             if (lightboxStage) lightboxStage.classList.add('is-zoomed');
 
+            // Bounded panning so image doesn't fly off screen
             if (mediaWrap) {
                 const wrapRect = mediaWrap.getBoundingClientRect();
                 const maxPanX = Math.max(0, (wrapRect.width * (zoomScale - 1)) / 2 + 80);
@@ -2777,8 +2886,10 @@ function initPortfolioLightbox() {
         updateTransform(true);
     };
 
+    // Active preview mode: 'raster' (upscale HD photo/image) or 'svg' (interactive/animated vector)
     let currentViewMode = 'raster';
 
+    // Outside background web pause manager to eliminate lag when lightbox is active
     const bgPauseState = {
         meteorShower: false,
         constellationChart: false,
@@ -2790,6 +2901,7 @@ function initPortfolioLightbox() {
         document.body.classList.add('lightbox-open');
         document.documentElement.dataset.lightboxActive = 'true';
 
+        // 1. Meteor shower animation loop & cosmic events
         if (typeof meteorShower !== 'undefined' && meteorShower && meteorShower.active) {
             bgPauseState.meteorShower = true;
             try {
@@ -2804,16 +2916,19 @@ function initPortfolioLightbox() {
             } catch (e) {}
         }
 
+        // 2. Constellation star chart animation loop
         if (typeof constellationChart !== 'undefined' && constellationChart && constellationChart.active) {
             bgPauseState.constellationChart = true;
             try { constellationChart.stop(); } catch (e) {}
         }
 
+        // 3. Background video playback
         if (typeof backgroundVideo !== 'undefined' && backgroundVideo && !backgroundVideo.paused && !backgroundVideo.hidden) {
             bgPauseState.backgroundVideo = true;
             try { backgroundVideo.pause(); } catch (e) {}
         }
 
+        // 4. Typed.js typing animation
         if (window.typedInstance && typeof window.typedInstance.stop === 'function') {
             bgPauseState.typed = true;
             try { window.typedInstance.stop(); } catch (e) {}
@@ -2826,6 +2941,7 @@ function initPortfolioLightbox() {
 
         const isEco = document.documentElement.dataset.perfMode === 'eco';
 
+        // 1. Resume meteor shower (only when not in Eco mode)
         if (bgPauseState.meteorShower) {
             bgPauseState.meteorShower = false;
             if (!isEco && typeof meteorShower !== 'undefined' && meteorShower && meteorShower.active) {
@@ -2839,6 +2955,7 @@ function initPortfolioLightbox() {
             }
         }
 
+        // 2. Resume constellation chart (only when not in Eco mode)
         if (bgPauseState.constellationChart) {
             bgPauseState.constellationChart = false;
             if (!isEco && typeof constellationChart !== 'undefined' && constellationChart && document.documentElement.dataset.scheme === 'light') {
@@ -2846,6 +2963,7 @@ function initPortfolioLightbox() {
             }
         }
 
+        // 3. Resume background video (only when not in Eco mode)
         if (bgPauseState.backgroundVideo) {
             bgPauseState.backgroundVideo = false;
             if (!isEco && typeof backgroundVideo !== 'undefined' && backgroundVideo && !backgroundVideo.hidden) {
@@ -2853,6 +2971,7 @@ function initPortfolioLightbox() {
             }
         }
 
+        // 4. Resume Typed.js
         if (bgPauseState.typed) {
             bgPauseState.typed = false;
             if (window.typedInstance && typeof window.typedInstance.start === 'function') {
@@ -2929,6 +3048,11 @@ function initPortfolioLightbox() {
                 }
             }
         } else {
+            // Portfolio Project:
+            // - Khusus Project 4 (images7) & Project 7 (image10):
+            //   * Mode Normal preview: memanggil versi HD upscale (images/images7_HD.jpg / images/image10_HD.jpg)
+            //   * Mode Efisien ON dan preview: memanggil versi original (images/images7_orig.jpg / images/image10_orig.jpg)
+            // - Proyek lainnya (1, 2, 3, 5, 6, 8): SELALU memanggil versi HD upscale (previewHd) saat preview!
             if (currentViewMode === 'svg') {
                 targetSrc = proj.hdSvg || proj.hdImg || proj.previewHd;
             } else {
@@ -2958,6 +3082,8 @@ function initPortfolioLightbox() {
             }
         }
 
+        console.log(`[Lightbox:${activeGallery}] Item ${currentIndex + 1} (${proj.titleText}) -> Loading: ${targetSrc} | Eco: ${isEco}`);
+
         imgEl.src = targetSrc;
         imgEl.alt = proj.alt;
         imgEl.classList.add('loading');
@@ -2977,6 +3103,7 @@ function initPortfolioLightbox() {
 
         newImg.onerror = () => {
             if (requestId !== currentMediaRequestId) return;
+            console.warn('[Lightbox] Failed to load:', targetSrc);
             const fallback = (activeGallery === 'portfolio' && currentViewMode === 'svg')
                 ? (proj.previewHd || proj.normalImg)
                 : (proj.normalImg || proj.ecoImg);
@@ -3003,7 +3130,7 @@ function initPortfolioLightbox() {
         if (mode !== 'svg' && mode !== 'raster') return;
         currentViewMode = mode;
         updateModeUI(mode);
-        applyCurrentProjectMedia(false);
+        applyCurrentProjectMedia(false); // Keeps zoom level and pan coordinates!
     };
 
     const setInfoTab = (tab = 'details') => {
@@ -3197,23 +3324,45 @@ function initPortfolioLightbox() {
         renderProject(prevIdx, activeGallery);
     };
 
-
-    cards.forEach((card, idx) => {
-        card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                if (e.target.closest('.btn-portfolio-view, a, button')) return;
-                e.preventDefault();
-                openLightbox(idx, card);
-            }
-        });
-    });
-
+    // Direct click listeners for certificate cards, buttons & zoom hints
     certCards.forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-certificate-view, a, button')) return;
+            e.preventDefault();
+            openCertificateLightbox(idx, card);
+        });
         card.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 if (e.target.closest('.btn-certificate-view, a, button')) return;
                 e.preventDefault();
                 openCertificateLightbox(idx, card);
+            }
+        });
+    });
+
+    document.querySelectorAll('.btn-certificate-view').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const openAttr = btn.getAttribute('data-cert-open');
+            const card = btn.closest('.certificate-card');
+            const cardAttr = card ? card.getAttribute('data-cert-index') : null;
+            const idx = parseInt(openAttr !== null ? openAttr : cardAttr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < certificates.length) {
+                openCertificateLightbox(idx, btn);
+            }
+        });
+    });
+
+    document.querySelectorAll('.certificate-zoom-hint').forEach((hint) => {
+        hint.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const card = hint.closest('.certificate-card');
+            const idxAttr = hint.getAttribute('data-cert-open') || (card ? card.getAttribute('data-cert-index') : null);
+            const idx = parseInt(idxAttr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < certificates.length) {
+                openCertificateLightbox(idx, hint);
             }
         });
     });
@@ -3226,16 +3375,83 @@ function initPortfolioLightbox() {
             if (icon) {
                 if (shellEl.classList.contains('stage-expanded')) {
                     icon.className = 'bx bx-exit-fullscreen';
-                    fullscreenBtn.setAttribute('title', 'Restore view size');
+                    fullscreenBtn.setAttribute('title', 'Kembalikan Ukuran Stage');
                 } else {
                     icon.className = 'bx bx-fullscreen';
-                    fullscreenBtn.setAttribute('title', 'Expand view');
+                    fullscreenBtn.setAttribute('title', 'Perluas Panggung Gambar');
                 }
             }
         }
     };
 
+    // Direct click listeners for all Preview Project buttons
+    document.querySelectorAll('.btn-portfolio-view').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const openAttr = btn.getAttribute('data-project-open');
+            const card = btn.closest('.portfolio-card');
+            const cardAttr = card ? card.getAttribute('data-project-index') : null;
+            const idx = parseInt(openAttr !== null ? openAttr : cardAttr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < projects.length) {
+                openLightbox(idx, btn);
+            }
+        });
+    });
 
+    // Direct click listeners for all portfolio cards and keyboard navigation
+    cards.forEach((card, idx) => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-portfolio-view, a, button')) return;
+            e.preventDefault();
+            openLightbox(idx, card);
+        });
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                if (e.target.closest('.btn-portfolio-view, a, button')) return;
+                e.preventDefault();
+                openLightbox(idx, card);
+            }
+        });
+    });
+
+    // Direct click listeners for image zoom hints
+    document.querySelectorAll('.portfolio-zoom-hint').forEach((hint) => {
+        hint.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const card = hint.closest('.portfolio-card');
+            const idxAttr = hint.getAttribute('data-project-open') || (card ? card.getAttribute('data-project-index') : null);
+            const idx = parseInt(idxAttr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < projects.length) {
+                openLightbox(idx, hint);
+            }
+        });
+    });
+
+    // Direct click listeners for all format switchers (Raster vs SVG Boost)
+    document.querySelectorAll('#portfolio-lightbox [data-mode]').forEach((modeBtn) => {
+        modeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const mode = modeBtn.getAttribute('data-mode');
+            if (mode) setViewMode(mode);
+        });
+    });
+
+    // Control buttons
+    if (closeBtn) closeBtn.addEventListener('click', (e) => { e.preventDefault(); closeLightbox(); });
+    if (backdrop) backdrop.addEventListener('click', (e) => { e.preventDefault(); closeLightbox(); });
+    if (prevBtn) prevBtn.addEventListener('click', (e) => { e.preventDefault(); prevProject(); });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); nextProject(); });
+
+    // Zoom toolbar controls
+    if (zoomInBtn) zoomInBtn.addEventListener('click', (e) => { e.preventDefault(); zoomIn(); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', (e) => { e.preventDefault(); zoomOut(); });
+    if (zoomResetBtn) zoomResetBtn.addEventListener('click', (e) => { e.preventDefault(); resetZoom(); });
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', (e) => { e.preventDefault(); toggleFullscreen(); });
+
+    // Double-click on image to toggle zoom
     if (imgEl) {
         imgEl.addEventListener('dblclick', (e) => {
             e.preventDefault();
@@ -3254,7 +3470,7 @@ function initPortfolioLightbox() {
         });
     }
 
-
+    // Mouse wheel zoom inside stage
     if (lightboxStage) {
         lightboxStage.addEventListener('wheel', (e) => {
             e.preventDefault();
@@ -3263,18 +3479,20 @@ function initPortfolioLightbox() {
             const mouseY = e.clientY - (rect.top + rect.height / 2);
 
             if (e.deltaY < 0) {
+                // Zoom in
                 setZoom(Math.min(MAX_ZOOM, +(zoomScale + 0.25).toFixed(2)), mouseX, mouseY);
             } else {
+                // Zoom out
                 setZoom(Math.max(MIN_ZOOM, +(zoomScale - 0.25).toFixed(2)), mouseX, mouseY);
             }
         }, { passive: false });
     }
 
-
+    // Drag-to-pan Pointer events (mouse & touch) when zoomed
     if (mediaWrap) {
         mediaWrap.addEventListener('pointerdown', (e) => {
             if (zoomScale <= 1.0) return;
-            if (e.button !== 0) return;
+            if (e.button !== 0) return; // Left mouse button or touch only
 
             isDragging = true;
             dragStartX = e.clientX;
@@ -3310,7 +3528,9 @@ function initPortfolioLightbox() {
         mediaWrap.addEventListener('pointercancel', stopDragging);
     }
 
+    // Global Event Delegation for all portfolio buttons & lightbox controls
     document.addEventListener('click', (e) => {
+        // 1. Lightbox close button
         const closeClicked = e.target.closest('#lightbox-close-btn, .lightbox-close-btn');
         if (closeClicked) {
             e.preventDefault();
@@ -3318,12 +3538,14 @@ function initPortfolioLightbox() {
             return;
         }
 
+        // 2. Lightbox backdrop
         if (e.target.id === 'lightbox-backdrop' || e.target.classList.contains('lightbox-backdrop')) {
             e.preventDefault();
             closeLightbox();
             return;
         }
 
+        // 3. Navigation Arrows
         const prevClicked = e.target.closest('#lightbox-arrow-prev, .lightbox-arrow-prev');
         if (prevClicked) {
             e.preventDefault();
@@ -3338,6 +3560,7 @@ function initPortfolioLightbox() {
             return;
         }
 
+        // 4. Zoom toolbar controls
         if (e.target.closest('#lightbox-zoom-in')) {
             e.preventDefault();
             zoomIn();
@@ -3373,6 +3596,7 @@ function initPortfolioLightbox() {
             return;
         }
 
+        // 5. Format Switcher button (PNG / Asli vs SVG Animasi)
         const modeBtn = e.target.closest('[data-mode]');
         if (modeBtn && lightbox.contains(modeBtn)) {
             e.preventDefault();
@@ -3381,7 +3605,8 @@ function initPortfolioLightbox() {
             return;
         }
 
-        const openTrigger = !e.target.closest('a') && e.target.closest('[data-project-open], .btn-portfolio-view, .portfolio-zoom-hint, .portfolio-card');
+        // 6. Portfolio Card / Action Button / Preview Overlay
+        const openTrigger = e.target.closest('[data-project-open], .btn-portfolio-view, .portfolio-zoom-hint, .portfolio-card');
         if (openTrigger) {
             const card = openTrigger.closest('.portfolio-card') || openTrigger;
             const indexAttr = openTrigger.getAttribute('data-project-open') || card.getAttribute('data-project-index');
@@ -3393,6 +3618,7 @@ function initPortfolioLightbox() {
             }
         }
 
+        // 7. Certificate Card / Action Button / Preview Overlay
         if (!e.target.closest('.cert-action-link')) {
             const certTrigger = e.target.closest('[data-cert-open], .btn-certificate-view, .certificate-zoom-hint, .certificate-card');
             if (certTrigger) {
@@ -3408,7 +3634,19 @@ function initPortfolioLightbox() {
         }
     });
 
+    // Global programmatic access & engine handle
     window.__portfolioLightboxEngine = {
+        open: openLightbox,
+        openCertificate: openCertificateLightbox,
+        close: closeLightbox,
+        next: nextProject,
+        prev: prevProject,
+        zoomIn: zoomIn,
+        zoomOut: zoomOut,
+        zoomReset: resetZoom,
+        toggleFullscreen: toggleFullscreen,
+        setMode: setViewMode,
+        getMode: () => currentViewMode,
         refreshMedia: () => applyCurrentProjectMedia(false),
         refreshLanguage: () => {
             refreshDataFromDom();
@@ -3417,7 +3655,34 @@ function initPortfolioLightbox() {
             }
         }
     };
+    window.openPortfolioLightbox = openLightbox;
+    window.openCertificateLightbox = openCertificateLightbox;
+    window.closePortfolioLightbox = closeLightbox;
+    window.openPortfolio = openLightbox;
+    window.setLightboxMode = setViewMode;
+    window.getLightboxMode = () => currentViewMode;
+    window.refreshPortfolioLightbox = () => applyCurrentProjectMedia(false);
+    window.lightboxNext = nextProject;
+    window.lightboxPrev = prevProject;
+    window.lightboxZoomIn = zoomIn;
+    window.lightboxZoomOut = zoomOut;
+    window.lightboxZoomReset = resetZoom;
+    window.lightboxToggleFullscreen = toggleFullscreen;
 
+    // Process any request that was queued before lightbox initialization completed
+    if (window.__portfolioPendingOpen && typeof window.__portfolioPendingOpen.idx === 'number') {
+        const pending = window.__portfolioPendingOpen;
+        window.__portfolioPendingOpen = null;
+        openLightbox(pending.idx, pending.triggerEl, pending.gallery || 'portfolio');
+    }
+
+    if (window.__portfolioPendingMode && (window.__portfolioPendingMode === 'svg' || window.__portfolioPendingMode === 'raster')) {
+        const pendingMode = window.__portfolioPendingMode;
+        window.__portfolioPendingMode = null;
+        setViewMode(pendingMode);
+    }
+
+    // Keyboard navigation (ESC, ArrowLeft, ArrowRight, +, -, 0)
     document.addEventListener('keydown', (e) => {
         if (!lightbox.classList.contains('active')) return;
 
@@ -3445,11 +3710,12 @@ function initPortfolioLightbox() {
         }
     });
 
+    // Mobile touch swipe gestures (only active when not zoomed in)
     let touchStartX = 0;
     let touchStartY = 0;
 
     lightbox.addEventListener('touchstart', (e) => {
-        if (zoomScale > 1.0) return;
+        if (zoomScale > 1.0) return; // Allow smooth panning on touch when zoomed
         if (e.touches.length === 1) {
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
@@ -3462,7 +3728,7 @@ function initPortfolioLightbox() {
             const diffX = e.changedTouches[0].clientX - touchStartX;
             const diffY = e.changedTouches[0].clientY - touchStartY;
 
-
+            // Horizontal swipe with minimum distance & lower vertical variance
             if (Math.abs(diffX) > 50 && Math.abs(diffY) < 70) {
                 if (diffX < 0) {
                     nextProject();
